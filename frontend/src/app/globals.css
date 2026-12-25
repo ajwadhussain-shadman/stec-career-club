@@ -4,6 +4,37 @@
 @import "@astryxdesign/core/astryx.css";
 @import "tailwindcss";
 
+/*
+ * CCS design tokens (docs_2. DESIGN.md): warm architectural editorial.
+ * Deep textile navy from the STEC crest with a warm paper/stone base and a
+ * restrained bronze accent reserved for live tags and small indicator dots.
+ */
+@theme inline {
+  --color-canvas: #ffffff;
+  --color-canvas-alt: #faf9f6;
+  --color-paper: #faf9f6;
+  --color-elevated: #ffffff;
+  --color-surface: #f1f0ec;
+  --color-hairline: #e5e3dc;
+  --color-line-strong: #cfcbc1;
+  --color-ink: #11151c;
+  --color-ink-hover: #1d2531;
+  --color-ink-secondary: #3f4854;
+  --color-ink-muted: #525a66;
+  --color-accent: #14294b;
+  --color-accent-soft: #e9eef5;
+  --color-navy: #14294b;
+  --color-navy-hover: #0e1d36;
+  --color-bronze: #b07d3e;
+  --color-bronze-light: #e7c79c;
+  --color-bronze-soft: #f3e9db;
+  --color-claret: #7e3b48;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+  --font-display: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+}
+
 /* Astryx's reset.css follows the OS color scheme; keep the app on light
    tokens unless a .dark class is explicitly applied to <html>. */
 :where(html:not([data-theme])) {
@@ -12,4 +43,164 @@
 
 .dark {
   color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-canvas-alt);
+  color: var(--color-ink);
+}
+
+::selection {
+  background-color: var(--color-navy);
+  color: #ffffff;
+}
+
+/* Subtle woven-grid surface for empty photo frames (architectural hairlines). */
+.arch-grid {
+  background-image:
+    linear-gradient(to right, rgba(229, 227, 220, 0.9) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(229, 227, 220, 0.9) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: center;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Cinema-contrast modals: opacity-only entrance; fixed backdrop blur. */
+@keyframes ccs-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.ccs-fade-in {
+  animation: ccs-fade-in 180ms ease-out both;
+}
+
+/* Left slide-over navigation drawer: transform + opacity only. */
+@keyframes ccs-drawer-in {
+  from {
+    opacity: 0.6;
+    transform: translateX(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.ccs-drawer-in {
+  animation: ccs-drawer-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Public homepage: subtle staggered hero entrance. */
+@keyframes ccs-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ccs-rise {
+  animation: ccs-rise 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ccs-rise-delay-1 {
+  animation-delay: 70ms;
+}
+
+.ccs-rise-delay-2 {
+  animation-delay: 140ms;
+}
+
+.ccs-rise-delay-3 {
+  animation-delay: 210ms;
+}
+
+.ccs-rise-delay-4 {
+  animation-delay: 280ms;
+}
+
+/* Gallery / hero photo: gentle settle from 1.04 to 1.0, CSS only. */
+@keyframes ccs-settle {
+  from {
+    transform: scale(1.04);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.ccs-settle {
+  animation: ccs-settle 7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Hero slide progress line: 2px bar matched to the 6.5s autoplay cadence. */
+@keyframes ccs-progress {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+.ccs-progress {
+  animation: ccs-progress 6500ms linear forwards;
+}
+
+.ccs-progress[data-paused="true"] {
+  animation-play-state: paused;
+}
+
+/* Lightweight scroll reveal (IntersectionObserver toggles data-visible). */
+.ccs-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 600ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ccs-reveal[data-visible="true"] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .ccs-reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

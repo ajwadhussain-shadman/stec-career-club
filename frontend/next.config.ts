@@ -9,6 +9,14 @@ const nextConfig: NextConfig = {
   experimental: {
     agentUpgrade: false,
   },
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "res.cloudinary.com",
+      },
+    ],
+  },
   turbopack: {
     rules: {
       // Tailwind CSS v4 is compiled by the Turbopack loader configured by

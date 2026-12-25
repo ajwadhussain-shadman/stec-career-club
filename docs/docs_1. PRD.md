@@ -61,7 +61,7 @@ Career Club STEC (CCS) needs a unified web platform that serves two distinct pur
 3. Faculty advisor/moderator list, Executive Committee (EC) roster (name, role, wing, dept, batch, headshot, LinkedIn), and official internal wing names.
 4. Authentic event/campus photography (replace placeholder frames once received).
 5. Official club email, phone/WhatsApp, Facebook/LinkedIn/Instagram URLs, and whether STEC has an official college email/website to link.
-6. Confirm Join CCS policy (free vs registration fee / transaction ID) and Student ID format.
+6. Confirm Student ID format. Membership is free and automatic for every STEC student; donations are optional and managed from the Admin Donations page.
 
 ---
 
@@ -69,11 +69,11 @@ Career Club STEC (CCS) needs a unified web platform that serves two distinct pur
 
 | Role | Description | Primary Goals |
 | :--- | :--- | :--- |
-| Public Guest | Prospective students, freshers, sponsors, partner clubs | Understand CCS & STEC, browse events/leaders/blog, apply to join, contact club |
-| Pending / Rejected Student | Signed in via Google & completed onboarding; awaiting cohort approval | View approval status, edit cohort info if picked incorrectly, re-submit if rejected |
-| Approved Student | Verified student in a specific Department + Batch | Check Today/Tomorrow routine (all 7 days), off-days, campus functions, Notes & Exam Qs |
+| Public Guest | Prospective students, freshers, sponsors, partner clubs | Understand CCS & STEC, browse events/leaders/blog, sign up as a new student on `/join`, donate on `/donate`, contact club |
+| Pending / Rejected Student | Signed in via Google & completed sign-up; awaiting cohort approval | View approval status, edit department/batch/student ID if picked incorrectly, re-submit if rejected |
+| Approved Student | Verified student in a specific Department + Batch; club member automatically | Check Today/Tomorrow routine (all 7 days), off-days, campus functions, Notes & Exam Qs |
 | Class Representative (CR) | Approved leader scoped strictly to one Department + Batch cohort | Update cohort routine & overrides, mark off-days, approve/reject own cohort students, post Drive links & cohort notices, submit campus event proposals |
-| Super Admin | Club founder / designated site administrator(s) | Full authority: manage cohorts, approve/assign/revoke CRs, approve any student or club membership, override any routine, publish public CMS content, review Audit Logs |
+| Super Admin | Club founder / designated site administrator(s) | Manage cohorts, approve/assign/revoke CRs, approve new student accounts (automatic club membership), manage voluntary donations, override any routine, publish public CMS content, review Audit Logs |
 
 ### Permission Matrix Summary
 
@@ -87,7 +87,8 @@ Career Club STEC (CCS) needs a unified web platform that serves two distinct pur
 | Report broken/private Drive link | No | No | Yes | Yes | Yes |
 | Post cohort notice / propose campus event | No | No | No | Yes (Event needs Admin approval) | Direct Publish |
 | Create/update Cohorts & assign/swap CRs | No | No | No | No | Yes |
-| Approve Club Membership applications | No | No | No | No | Yes |
+| Approve new student accounts (automatic club membership) | No | No | No | No | Yes |
+| Manage the Donate page settings, payment numbers, and confirm donations | No | No | No | No | Yes |
 | Manage Leadership, Blog, Partners, Site Settings | No | No | No | No | Yes |
 | View Audit Log | No | No | No | No | Yes |
 
@@ -96,10 +97,10 @@ Career Club STEC (CCS) needs a unified web platform that serves two distinct pur
 ## 5. Core Functional Scope
 
 ### Phase 1 — Launch MVP
-- **Public Website:** Home, About Us (interactive story deck + wings + 4-stage Member-to-Leader pipeline), Events & Campus Functions (filters + detail modal), Leadership (Advisors / EC / Founders), Photo Gallery (editorial slideshow + cinema-blur lightbox), Blog & Notices, Contact Inquiry form, and Join CCS membership form.
-- **Google-First Authentication & Onboarding:** Better Auth with Google Sign-In prioritized (personal Gmail allowed; no Workspace `hd` lock), account-selection prompt, Onboarding page (Department, Batch, Student ID), Pending/Rejected hold gate, and safe `SEED_ADMIN_EMAIL` bootstrap.
-- **Role-Based Admin Console & CR Workspace:** Cohort-keyed architecture (handover-safe CR rotation), strict server-side cohort enforcement, membership queue, public CMS manager, and accountability Audit Log.
-- **7-Day Equal Routine & Campus Hub:** All 7 days (`SAT`, `SUN`, `MON`, `TUE`, `WED`, `THU`, `FRI`) treated identically as normal schedulable days in `Asia/Dhaka` (UTC+6). Literal `Tomorrow = Today + 1` (never skip Friday or Saturday). Three explicit day states: Scheduled, Explicit Off-Day banner, or Free/Empty day with next scheduled slot hint. Includes weekly grid, mobile day tabs, free start/end times, overrides (cancelled, room swap, extra class, off-day), one-tap Copy for WhatsApp/Messenger, and monthly Campus Functions calendar.
+- **Public Website:** Home, About Us (interactive story deck + wings + 4-stage Member-to-Leader pipeline), Events & Campus Functions (filters + detail modal), Leadership (Advisors / EC / Founders), Photo Gallery (editorial slideshow + cinema-blur lightbox), Blog & Notices, Contact Inquiry form, `/join` new-member student sign-up (no membership fee or separate application), and `/donate` voluntary donations page.
+- **Google-First Authentication & Onboarding:** Better Auth with Google Sign-In prioritized (personal Gmail allowed; no Workspace `hd` lock), account-selection prompt, strict onboarding on `/join` (Department, Batch, Student ID, optional phone), Pending/Rejected hold gate, automatic club membership when approved, and safe `SEED_ADMIN_EMAIL` bootstrap.
+- **Role-Based Admin Console & CR Workspace:** Cohort-keyed architecture (handover-safe CR rotation), strict server-side cohort enforcement, new-student approval in Students & Accounts (automatic club membership), donation settings/payment-number management and donation confirmation in `/admin/donations`, public CMS manager, and accountability Audit Log.
+- **7-Day Equal Routine & Campus Hub:** All 7 days (`SAT`, `SUN`, `MON`, `TUE`, `WED`, `THU`, `FRI`) are treated equally in `Asia/Dhaka` (UTC+6). Because teachers do not reliably follow a fixed weekly routine, the CR (or Admin) confirms each day's actual classes the night before via `DailySchedule` (`CONFIRMED` with classes, or `OFF_DAY` with optional reason; no record = `NOT_CONFIRMED`/empty). Students see Today and Tomorrow states immediately, with honest "Not confirmed yet" states and never unconfirmed template rows. A separate `Cohort.genericRoutine` stores the official semester routine reference photo and/or Google Drive PDF link with a clear reference-only note. Includes one-tap Copy for WhatsApp/Messenger and monthly Campus Functions calendar.
 - **Notes & Previous Exam Questions (Google Drive Links Only):** No file uploads and no external storage buckets. Validated HTTPS Google Drive/Docs links (file, folder, doc, sheet, slides), academic filters, visibility scopes (`COHORT`, `DEPARTMENT`, `ALL_STUDENTS`) so senior past questions benefit junior batches, inline preview modal (`#list`/`#grid` toggle for folders), Download/Open in Drive actions, broken-link reporting, and clear CR sharing guidance ("Anyone with the link → Viewer").
 
 ### Phase 2 — Post-Launch Roadmap
@@ -114,7 +115,7 @@ Career Club STEC (CCS) needs a unified web platform that serves two distinct pur
 ## 6. Non-Goals (Out of Scope for Phase 1)
 
 - Direct file uploads, PDF/DOCX/image hosting inside MongoDB, or paid storage buckets (UploadThing/Cloudinary/R2 excluded by decision).
-- Payments or automated bKash/Nagad gateway verification (manual transaction ID field optional only if club requests a fee).
+- Payments or automated bKash/Nagad gateway verification. Donations are voluntary manual transfers: visitors send money using real payment numbers added by an Admin, then submit transaction details for the club team to check and confirm in `/admin/donations`. Club membership is always free and automatic for approved STEC students.
 - Native iOS/Android app store builds (responsive mobile-first web app first; PWA in Phase 2).
 - Real-time chat/messaging inside the portal (students use Copy-for-WhatsApp/Messenger instead).
 - Automated academic attendance tracking or CGPA calculators.

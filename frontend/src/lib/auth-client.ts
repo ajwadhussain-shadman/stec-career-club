@@ -11,21 +11,24 @@ import { inferAdditionalFields } from "better-auth/client/plugins";
  * backend/src/lib/auth.ts.
  */
 export const authClient = createAuthClient({
-  baseURL: process.env.NEXT_PUBLIC_AUTH_URL ?? "http://localhost:5000",
-  fetchOptions: {
-    credentials: "include",
-  },
-  plugins: [
-    inferAdditionalFields({
-      user: {
-        role: { type: "string" },
-        status: { type: "string" },
-        cohortId: { type: "string", required: false },
-        studentId: { type: "string", required: false },
-        isClubMember: { type: "boolean" },
-      },
-    }),
-  ],
+ baseURL: process.env.NEXT_PUBLIC_AUTH_URL ?? "http://localhost:5000",
+ fetchOptions: {
+  credentials: "include",
+ },
+ plugins: [
+  inferAdditionalFields({
+   user: {
+    role: { type: "string" },
+    status: { type: "string" },
+    cohortId: { type: "string", required: false },
+    studentId: { type: "string", required: false },
+    department: { type: "string", required: false },
+    batchLabel: { type: "string", required: false },
+    phone: { type: "string", required: false },
+    isClubMember: { type: "boolean" },
+   },
+  }),
+ ],
 });
 
 export const { signIn, signOut, useSession } = authClient;

@@ -46,6 +46,11 @@ const envSchema = z.object({
   GOOGLE_CLIENT_SECRET: z.preprocess(blankToUndefined, z.string().default("")),
 
   SEED_ADMIN_EMAIL: z.preprocess(blankToUndefined, z.string().default("")),
+
+  CLOUDINARY_CLOUD_NAME: z.preprocess(blankToUndefined, z.string().default("")),
+  CLOUDINARY_API_KEY: z.preprocess(blankToUndefined, z.string().default("")),
+  CLOUDINARY_API_SECRET: z.preprocess(blankToUndefined, z.string().default("")),
+  CLOUDINARY_FOLDER: z.preprocess(blankToUndefined, z.string().default("ccs-stec")),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);
@@ -93,6 +98,23 @@ export function isGoogleOAuthConfigured(): boolean {
     !looksLikePlaceholder(env.GOOGLE_CLIENT_ID) &&
     !looksLikePlaceholder(env.GOOGLE_CLIENT_SECRET)
   );
+}
+
+/** True only when all three Cloudinary server-side credentials are present. */
+export function isCloudinaryConfigured(): boolean {
+  return (
+    !looksLikePlaceholder(env.CLOUDINARY_CLOUD_NAME) &&
+    !looksLikePlaceholder(env.CLOUDINARY_API_KEY) &&
+    !looksLikePlaceholder(env.CLOUDINARY_API_SECRET)
+  );
+}
+
+/** Root folder for CMS uploads; subfolders (banners, campus, ...) sit under it. */
+export function getCloudinaryFolderRoot(): string {
+  const cleaned = env.CLOUDINARY_FOLDER.trim()
+    .replace(/^\/+|\/+$/g, "")
+    .replace(/\/{2,}/g, "/");
+  return cleaned || "ccs-stec";
 }
 
 /** The one verified email that is allowed to be auto-promoted to ADMIN. */
@@ -178,6 +200,24 @@ export function getSetupIssues(): SetupIssue[] {
         key: "SEED_ADMIN_EMAIL",
         message:
           "add the first admin's verified Google email to auto-promote them on sign-in",
+        optional: true,
+      });
+    }
+  }
+
+  if (!isCloudinaryConfigured()) {
+    const missingCloudinary = [
+      ["CLOUDINARY_CLOUD_NAME", env.CLOUDINARY_CLOUD_NAME],
+      ["CLOUDINARY_API_KEY", env.CLOUDINARY_API_KEY],
+      ["CLOUDINARY_API_SECRET", env.CLOUDINARY_API_SECRET],
+    ] as const;
+
+    for (const [key, value] of missingCloudinary) {
+      if (!looksLikePlaceholder(value)) continue;
+      issues.push({
+        key,
+        message:
+          "optional until CMS media uploads: add your Cloudinary credentials (server-side only)",
         optional: true,
       });
     }

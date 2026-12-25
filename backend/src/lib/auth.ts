@@ -90,10 +90,10 @@ function createAuth() {
 
     user: {
       additionalFields: {
-        // All five fields use `input: false`: Better Auth strips/rejects them
-        // from client sign-up and update payloads (and ignores them in OAuth
-        // profiles), so nobody can self-assign a role, approval status,
-        // cohort, student ID, or club membership.
+        // All additional fields use `input: false`: Better Auth strips/rejects
+        // them from client sign-up and update payloads (and ignores them in
+        // OAuth profiles), so nobody can self-assign a role, approval status,
+        // cohort, student ID, phone, batch or club membership.
         role: {
           type: "string",
           required: false,
@@ -119,12 +119,34 @@ function createAuth() {
           required: false,
           input: false,
         },
+        department: {
+          type: "string",
+          required: false,
+          input: false,
+        },
+        batchLabel: {
+          type: "string",
+          required: false,
+          input: false,
+        },
+        phone: {
+          type: "string",
+          required: false,
+          input: false,
+        },
+        // Kept for backward compatibility. Approved accounts are always
+        // members automatically; no separate application or fee is needed.
         isClubMember: {
           type: "boolean",
           required: false,
           defaultValue: false,
           input: false,
           index: true,
+        },
+        pendingChangeSummary: {
+          type: "string",
+          required: false,
+          input: false,
         },
       },
     },
@@ -148,6 +170,7 @@ function createAuth() {
                 ...user,
                 role: "ADMIN",
                 status: "APPROVED",
+                isClubMember: true,
               },
             };
           },
@@ -172,13 +195,21 @@ function createAuth() {
             const user = existingUser as typeof existingUser & {
               role?: string;
               status?: string;
+              isClubMember?: boolean;
             };
 
-            if (user.role === "ADMIN" && user.status === "APPROVED") return;
+            if (
+              user.role === "ADMIN" &&
+              user.status === "APPROVED" &&
+              user.isClubMember === true
+            ) {
+              return;
+            }
 
             await internalAdapter.updateUser(session.userId, {
               role: "ADMIN",
               status: "APPROVED",
+              isClubMember: true,
             });
           },
         },

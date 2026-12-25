@@ -30,6 +30,20 @@ async function start(): Promise<void> {
       console.log(
         `[db] Connected to MongoDB (database: ${env.MONGODB_DB_NAME}).`,
       );
+      try {
+        const { backfillApprovedMembers } = await import("./lib/membership.js");
+        const updated = await backfillApprovedMembers();
+        if (updated > 0) {
+          console.log(
+            `[db] Marked ${updated} approved account${updated === 1 ? "" : "s"} as club members automatically.`,
+          );
+        }
+      } catch (error) {
+        console.warn(
+          "[db] Could not backfill approved club members:",
+          error instanceof Error ? error.message : error,
+        );
+      }
     } else {
       console.warn(
         "[db] Skipped the MongoDB connection because MONGODB_URI is empty or still a placeholder.",

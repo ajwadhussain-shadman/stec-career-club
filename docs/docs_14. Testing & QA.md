@@ -13,56 +13,67 @@ Prepare **four separate Google accounts** so real RBAC boundaries are proven—n
 | **Account A** | `ADMIN` (`APPROVED`, matches `SEED_ADMIN_EMAIL`) | Tests bootstrap promotion, cohorts, CR handover, CMS, audit logs |
 | **Account B** | `CR` (`APPROVED`, **Yarn Engineering — Batch 01**) | Tests cohort editing, student approval, Drive links, and cross-cohort blocking |
 | **Account C** | `STUDENT` (`APPROVED`, **Fabric Engineering — Batch 01**) | Tests cross-department isolation & visibility scopes (`COHORT` vs `DEPARTMENT` vs `ALL_STUDENTS`) |
-| **Account D** | `STUDENT` (`PENDING`, **Yarn Engineering — Batch 01**) | Tests Onboarding, Pending Gate denial, and approval by Account B |
+| **Account D** | `STUDENT` (`PENDING`, **Yarn Engineering — Batch 01**) | Tests Google sign-in, `/join` new-member sign-up, Pending access gate, and approval by Account B |
 
 ---
 
 ## 2. Functional & Security Test Matrix
 
-### A. Auth, Onboarding & Privilege Locking
+### A. Auth, `/join` Sign-Up, Membership & Privilege Locking
 - [ ] First sign-in with Account A lands as `ADMIN` / `APPROVED` automatically.
-- [ ] First sign-in with Account D opens Google account chooser (`select_account`), redirects to `/onboarding`, then holds on `/pending`.
-- [ ] Account D calling `/api/portal/dashboard`, `/api/portal/routines/weekly`, or `/api/portal/resources` directly receives **`403 Forbidden`**.
-- [ ] Sending tampered `role: "ADMIN"` or `status: "APPROVED"` inside `/api/onboarding`, `/api/me/profile`, or Better Auth profile payload is **rejected or ignored**.
-- [ ] Sign Out clears session completely; hitting Browser Back does not expose cached private portal data.
+- [ ] First sign-in with Account D opens Google account chooser (`select_account`), then creates a pending student account on `/join` with active Department/Batch (`cohortId`; canonical `department`/`batchLabel` stored from that Cohort), Student ID, and optional phone (`POST /api/public/join`).
+- [ ] Account D sees the Pending access screen when opening `/portal` or `/cr`. Calling `/api/portal/overview`, `/api/portal/routine`, or `/api/portal/resources` directly returns **`403 Forbidden`** (signed-out requests return `401`).
+- [ ] There is no `/api/onboarding` route; `/join` is new-member sign-up only. Sending tampered `role`, `status`, or `isClubMember` to `/api/public/join` or `/api/portal/profile` is **rejected or ignored**.
+- [ ] Member-by-default rule holds everywhere: `isClubMember === (status === "APPROVED")`. Approving Account D sets `isClubMember: true`; no membership fee or separate application is required.
+- [ ] Student self-service: Account C changes only Student ID (same `cohortId` + new `studentId`) via `PATCH /api/me/cohort` → succeeds, account becomes `PENDING` + `isClubMember: false`, and `pendingChangeSummary` records the old → new Student ID; a request without `cohortId` is rejected. `/cr/students` and `/admin/users` both display the previous/current change summary while pending, and approval restores `APPROVED` + `isClubMember: true`.
+- [ ] Account D is blocked from `/api/cr/*` and `/api/admin/*`. Sign Out clears the session completely; hitting Browser Back does not expose cached private portal data.
 
-### B. Strict Cohort Isolation & CR Handover
-- [ ] Account B (Yarn B1 CR) sees and approves Account D (Yarn B1 Pending) — succeeds; Account D unlocks `/portal`.
-- [ ] Account B attempting to approve/reject/revoke Account C (Fabric B1) via direct API call returns **`403 Forbidden`**.
-- [ ] Account B attempting to create/edit/delete a `RoutineSlot`, `ScheduleOverride`, or `StudyResource` belonging to Fabric B1 returns **`403 Forbidden`**.
-- [ ] Account B attempting to call any `/api/admin/*` endpoint returns **`403 Forbidden`**.
-- [ ] Account B submitting a campus-wide event lands as `PENDING_ADMIN` (hidden from public `/events` until Account A publishes).
-- [ ] Account A swapping Yarn B1's CR to another user preserves **all** existing Yarn B1 routines, overrides, Drive links, and approved students.
-- [ ] Audit Log records every role change, approval, off-day mark, routine delete, and event publish.
+### B. Strict Cohort Isolation, CR Panel & Handover
+- [ ] Account B (Yarn B1 CR) sees and approves Account D (Yarn B1 Pending) via `/cr/students` (`PATCH /api/cr/students/:id/review`) — succeeds; Account D unlocks `/portal`.
+- [ ] Account B attempting to approve/reject a Fabric B1 student directly returns **`403 Forbidden`**.
+- [ ] Account B attempting to edit/delete a `DailySchedule`, `Cohort.genericRoutine`, template `RoutineSlot`, or `StudyResource` belonging to Fabric B1 returns **`403`/`404`**; a tampered `cohortId` on `/api/cr/routine/*` returns **`403 COHORT_FORBIDDEN`**.
+- [ ] Account B attempting to call any `/api/admin/*` endpoint returns **`403 Forbidden`**. CR accounts with no batch get `409 CR_NO_BATCH`; Admin `?cohortId=` preview validates the id and returns `400`/`404` for invalid/missing batches.
+- [ ] Account B submitting a campus-wide event idea in `/cr/events` lands as `PENDING_ADMIN` (or `DRAFT`) and is hidden from public `/events` until Account A publishes it. Published/archived events are locked for CR edits.
+- [ ] Admin CR handover via `/admin/cohorts` preserves **all** existing daily schedules, generic routine references, template slots, Drive links, and approved students; `/admin/cohorts` checks `Cohort.crUserId` for CR context.
+- [ ] Audit Log records every role change, approval, daily schedule publish/reset, generic routine update/image change, resource/notice/event mutation, and event publish, with role-appropriate actor and batch target.
+- [ ] Department Top Results are manageable at `/admin/results` (all batches) and `/cr/results` (own cohort only), and read-only on `/academics` and the homepage.
 
-### C. 7-Day Equal Scheduling Engine (`SAT–FRI`, `Asia/Dhaka`)
-- [ ] Routine Editor, Mobile Day Tabs, Desktop Grid, and Calendar all expose **all 7 days (`SAT`–`FRI`)** equally—Friday and Saturday are fully schedulable.
-- [ ] Verify literal `Today + 1` Tomorrow behavior in `Asia/Dhaka` (simulate or test clock values):
+### C. Night-Before Daily Schedule & Official Routine (`SAT–FRI`, `Asia/Dhaka`)
+- [ ] `/portal/routine`, `/cr/routine`, `/admin/routines`, and `/api/portal/overview` expose **all 7 days (`SAT`–`FRI`)** equally—Friday and Saturday are normal schedulable days. (There is no separate `/portal/calendar` route in the built portal.)
+- [ ] Verify literal `Today + 1` Tomorrow behavior in `Asia/Dhaka`:
   - [ ] Thursday → Tomorrow displays **Friday**
   - [ ] Friday → Tomorrow displays **Saturday**
   - [ ] Saturday → Tomorrow displays **Sunday**
-  - [ ] Late night check around **11:55 PM vs 12:05 AM BST** (17:55 vs 18:05 UTC) rolls over on Bangladesh midnight, NOT UTC midnight.
-- [ ] State 1 (`SCHEDULED`): Regular slot + `ROOM_SWAP` + `CANCELLED` + `EXTRA_CLASS` merge in exact time order.
-- [ ] State 2 (`OFF_DAY`): Explicit Off-Day banner displays stated reason prominently on both Today/Tomorrow cards and Calendar drawer.
-- [ ] State 3 (`EMPTY`): Unscheduled day shows *"No classes or events scheduled"* + accurate next scheduled slot hint.
-- [ ] Copy-for-WhatsApp outputs clean formatted plain text matching the active cohort & date.
+  - [ ] Late-night check around **11:55 PM vs 12:05 AM BST** rolls over on Bangladesh midnight, not UTC midnight.
+- [ ] Unposted date returns `NOT_CONFIRMED` with empty classes on CR/Admin day view, `/api/portal/overview`, and `/api/portal/routine`—even when saved template `RoutineSlot` rows exist.
+- [ ] `/cr/routine` shows two tabs (**Confirm Classes** / **Official / Generic Routine**) and defaults Confirm Classes to Tomorrow. CR publishes `CONFIRMED` classes (including `SCHEDULED`), edits one to `CANCELLED`/`ROOM_CHANGED`/`RESCHEDULED`/`EXTRA_CLASS`, marks another date `OFF_DAY` with optional reason, copies from an earlier confirmed date and from saved template slots, and resets a date to `NOT_CONFIRMED`.
+- [ ] `/portal/routine` shows two tabs (**Daily Confirmed Classes** / **Official / Generic Routine**), Today and Tomorrow cards, SAT–FRI week strip with Prev/Next, per-day statuses (`Confirmed`, `Off Day`, `Not Posted`), and Copy for WhatsApp for the selected day.
+- [ ] Student `/portal` and `/academics` show side-by-side Today/Tomorrow cards with exact classes/off-day states, and honest *"Not confirmed yet"* copy when unposted; no template rows appear automatically.
+- [ ] `Cohort.genericRoutine` uploads a reference photo to Cloudinary `${CLOUDINARY_FOLDER}/routines` with `f_auto/q_auto/c_limit,w_2000` delivery, replaces/deletes old assets cleanly (orphan rollback), accepts only valid HTTPS Drive/Docs links (rejects HTTP/shorteners/other hosts), and displays the reference-only note. Drive preview modal and full-screen photo zoom work.
+- [ ] Copy-for-WhatsApp outputs clean formatted plain text matching the active batch, date, updated time, statuses, room/teacher/note, or Off Day reason.
+- [ ] Invalid class times (`endTime <= startTime`) are rejected; duplicate/invalid daily schedule writes and generic routine image operations write AuditLog entries.
 
 ### D. Notes & Previous Exam Questions (Google Drive Only)
 - [ ] Rejects `http://` links, shortened links (`bit.ly`), random domains, and malformed URLs with clear validation error.
 - [ ] Accepts valid `FILE`, `FOLDER`, `DOC`, `SLIDES`, `SHEET`, and URLs containing `resourcekey`.
-- [ ] Folder preview modal switches smoothly between **`#list`** and **`#grid`** views.
-- [ ] Sheet link skips broken iframe and displays crisp **Open in Drive** + `.xlsx` export buttons.
-- [ ] Visibility scoping verified:
-  - [ ] Yarn B1 `COHORT` Note is **hidden** from Fabric B1 (Account C) even via direct ID lookup (`403`/`404`).
+- [ ] Preview modal renders safely; Sheet links skip broken iframe and show crisp **Open in Drive** + `.xlsx` export actions.
+- [ ] Visibility scoping verified (across `/portal/resources`, `/cr/resources`, `/api/portal/resources`):
+  - [ ] Yarn B1 `COHORT` Note is **hidden** from Fabric B1 (Account C) even via direct ID lookup.
   - [ ] Yarn B1 `DEPARTMENT` Exam Q is visible to Yarn B2, hidden from Fabric B1.
   - [ ] `ALL_STUDENTS` Common Exam Q is visible to all approved students across all 4 departments.
-- [ ] Account C tapping **Report Access Issue** flags `needsCheck: true` and floats the resource to top of Account B / A's review table; editing the URL resets the flag.
+- [ ] Account C tapping **Report Access Issue** increments `brokenReportCount`, sets `needsCheck: true`, and flags the link in CR/Admin review (`/admin/resources?needsCheck=true` opens the Needs New Link filter); saving a fixed Drive URL resets both.
+- [ ] No PDF/file upload exists for Notes or Past Questions; Cloudinary is used only for club/public imagery.
 
-### E. Public Website, Content & Forms
+### E. Public Website, Imagery, Contact & SEO
 - [ ] Explicit **Sylhet Textile Engineering College (BUTEX-affiliated)** disambiguation visible on About/Footer/SEO meta.
-- [ ] Zero fabricated member names or unverified UK phone numbers anywhere.
-- [ ] Contact form and Join CCS form persist cleanly to MongoDB and rate-limit rapid duplicate spam.
-- [ ] Event & Blog filters, search, pagination, and Markdown sanitization (test injecting harmless script tag—must not execute).
+- [ ] Zero fabricated member names or unverified phone numbers anywhere. Empty leadership, partners, blog, events, and announcements show calm empty states.
+- [ ] All public/club CMS imagery loads from Cloudinary (including `Cohort.genericRoutine` photos); the only static public image is `frontend/public/images/logo.jpeg`, imported statically through `config/site.ts` so Next.js serves a content-hashed URL (also used as favicon/icon).
+- [ ] `/`, `/about`, `/academics`, `/events`, `/events/[slug]`, `/blog`, `/blog/[slug]`, `/contact`, `/donate`, `/join` work; missing or draft `/blog/[slug]` returns `404`; Blog Markdown is sanitized (script tags/javascript URLs must not execute). `/academics` shows a calm Unauthorized gate when signed out or pending/rejected.
+- [ ] `/contact` form persists to `ContactMessage`; `POST /api/public/contact` enforces rate limit **12 requests per 10 minutes per IP** (`429 RATE_LIMITED`), and `/join` / `/donations` keep their own rate limits.
+- [ ] `/donate` is separate from membership and `SiteContent`; `/admin/donations` payment methods start empty and do not show fake numbers.
+- [ ] `/robots.txt` disallows `/admin`, `/portal`, `/cr`, `/api`, and `/academics`; `/academics` is intentionally excluded from `sitemap.xml` because it is disallowed in `robots.txt`; `/sitemap.xml` lists the other static public routes; key public pages have clean `<title>` and `description` metadata.
+- [ ] Public Navbar shows the hamburger button on the left of the logo with only 4 desktop links (`About`, `Events`, `Academics`, `Campus`); all other public/account links are in the left drawer and footer. Static `logo.jpeg` is imported through `config/site.ts`.
+- [ ] `/admin/content` uses the sticky inner section sidebar (no horizontal tabs), keeps `?section=<key>` in the URL on refresh, preserves unsaved Homepage Section text when switching sections until Save/Discard, warns on tab close/reload via beforeunload, and shows the auto-save note for list/media sections. The outer AdminShell sidebar title shows `Career Club STEC` without truncation.
 
 ---
 

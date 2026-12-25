@@ -14,11 +14,11 @@
                 ▼
   ┌──────────────────────────────────────────────────────────┐
   │  frontend/  (Next.js App Router · Port 3000 dev)         │
-  │  • Public Editorial Site (SSR/ISR + Motion + Embla)      │
-  │  • Google Sign-In UI + Onboarding / Pending Gate         │
-  │  • Student Portal (7-Day Routine, Notes, Exam Qs)        │
-  │  • CR Workspace & Admin Console                          │
-  │  • Only NEXT_PUBLIC_* env vars — ZERO secrets            │
+  │  • Public Editorial Site (`/`, `/about`, `/academics`, `/events`, `/events/[slug]`, `/blog`, `/blog/[slug]`, `/contact`)│
+  │  • Google Sign-In UI + `/join` Sign-Up & Status Gate      │
+  │  • `/donate` Voluntary Donations Page                     │
+  │  • Student Portal (`/portal/**`) · CR Panel (`/cr/**`)    │
+  │  • Admin Console (`/admin/**`) · Only NEXT_PUBLIC_* env    │
   └──────────────────────────┬───────────────────────────────┘
                              │  REST API (/api/**) & Auth (/api/auth/**)
                              │  Credentials included · CORS allowlist
@@ -55,62 +55,78 @@ ccs-stec-web/
 │   ├── package.json                # ESM ("type": "module")
 │   ├── tsconfig.json
 │   └── src/
-│       ├── index.ts                # Server bootstrap, CORS, Better Auth mount, routes
+│       ├── index.ts                # Server bootstrap and startup maintenance
+│       ├── app.ts                  # CORS, Better Auth mount, JSON parser, /api routes, errors
 │       ├── config/
-│       │   └── env.ts              # Safe env loader & missing-secret startup logger
+│       │   └── env.ts              # Validated env loader; blanks keep services in setup mode
 │       ├── lib/
-│       │   ├── db.ts               # Cached Mongoose + native MongoClient singleton
-│       │   ├── auth.ts             # Better Auth instance (minimal + mongo adapter + Google)
-│       │   ├── dhakaTime.ts        # Strict Asia/Dhaka 7-day (SAT–FRI) date utilities
-│       │   ├── drive.ts            # HTTPS Google Drive/Docs validator & URL parser
-│       │   └── audit.ts            # Helper to append immutable AuditLog records
-│       ├── middleware/
-│       │   ├── requireAuth.ts      # Verifies session via Better Auth fromNodeHeaders
-│       │   ├── requireApproved.ts  # Blocks PENDING/REJECTED users
-│       │   ├── requireRole.ts      # Role + strict cohortId ownership check
-│       │   └── errorHandler.ts     # Normalized JSON error envelope
+│       │   ├── mongo.ts            # Shared native MongoClient + Mongoose connection
+│       │   ├── auth.ts             # Better Auth (Mongo adapter + Google OAuth)
+│       │   ├── cloudinary.ts       # Public/club image upload + cleanup
+│       │   ├── cms.ts              # CMS serializers (events, leadership, blog, partners, content)
+│       │   ├── cr.ts               # CR cohort context resolution
+│       │   ├── dhakaTime.ts        # Asia/Dhaka date/time helpers
+│       │   ├── donations.ts        # Voluntary donation serializers
+│       │   ├── drive.ts            # Strict HTTPS Google Drive/Docs URL parser
+│       │   ├── http.ts             # ApiError and Zod parse helpers
+│       │   ├── membership.ts       # Member-by-default backfill: isClubMember === (status === "APPROVED")
+│       │   ├── portal.ts           # Portal resources/events/announcements/profile serializers
+│       │   ├── routine.ts          # DailySchedule + Cohort.genericRoutine serializers and writes
+│       │   ├── rateLimit.ts        # In-memory public write rate limiter
+│       │   ├── sanitize.ts         # Markdown sanitizer / excerpt helper
+│       │   └── audit.ts            # Immutable AuditLog writer (Admin + CR actors)
+│       ├── middleware/             # requireDatabase, requireAdmin, requirePortalUser,
+│       │                           # requireCrUser, requireCloudinary, image upload
 │       ├── models/                 # Mongoose models (see 4. DATABASE.md)
 │       ├── validators/             # Zod schemas per resource
 │       └── routes/
-│           ├── health.ts           # /api/health, /api/me
-│           ├── onboarding.ts       # /api/onboarding
-│           ├── public.ts           # /api/public/*, events, leadership, blog, partners, contact, join
-│           ├── portal.ts           # /api/portal/* (dashboard, routines, calendar, resources)
-│           ├── cr.ts               # /api/cr/* (strict cohort scoping)
-│           └── admin.ts            # /api/admin/* (Super Admin only)
+│           ├── health.routes.ts    # /api/health
+│           ├── me.routes.ts        # /api/me
+│           ├── public.routes.ts    # /api/public/* (content, events, blog, contact, join, donations)
+│           ├── portal.routes.ts    # /api/portal/* (overview, routine, resources, announcements, events, profile)
+│           ├── cr.routes.ts        # /api/cr/* (strict cohort-scoped CR Panel)
+│           └── admin*.routes.ts    # /api/admin/* (overview, cohorts, users, donations, content, contact, events, media, routines, resources)
 │
 └── frontend/                       # Next.js App Router web client
     ├── .env.local                  # Public-safe env vars only (gitignored)
     ├── .env.example
-    ├── .gitignore
     ├── package.json
-    ├── public/                     # Static icons, placeholder assets, founder-provided logo
+    ├── public/
+    │   └── images/logo.jpeg         # Sole static public image (club emblem)
     └── src/
         ├── app/
-        │   ├── layout.tsx          # Instrument Sans + Inter fonts, metadata, Motion config
-        │   ├── globals.css         # Monochrome editorial tokens & Tailwind theme
-        │   ├── (public)/           # Home, /about, /events, /events/[slug], /leadership,
-        │   │                       # /gallery, /blog, /blog/[slug], /contact, /join
-        │   ├── (auth)/             # /login, /onboarding, /pending
-        │   ├── portal/             # /portal, /routine, /calendar, /notes, /questions, /profile
-        │   ├── cr/                 # /cr, /routine, /overrides, /students, /resources, /events
-        │   └── admin/              # /admin, /cohorts, /users, /memberships, /routines,
-        │                           # /resources, /content, /audit-logs
+        │   ├── layout.tsx          # Instrument Sans + Inter fonts, metadata, icons
+        │   ├── globals.css         # CCS editorial tokens & Tailwind theme
+        │   ├── page.tsx            # Public homepage (CMS-driven)
+        │   ├── robots.ts / sitemap.ts # /academics excluded from sitemap (disallowed in robots.txt)
+        │   ├── about/ academics/ events/ events/[slug]/ blog/ blog/[slug]/ contact/ join/ donate/
+        │   ├── portal/             # /portal, routine, resources, notices, profile
+        │   ├── cr/                 # /cr, routine, resources, results, students, announcements, events
+        │   └── admin/              # overview, content, cohorts, users, donations, routines,
+        │                           # resources, results, audit-logs, memberships (legacy archive)
         ├── components/
-        │   ├── layout/             # Navbar, MobileDrawer, Footer, PortalShell, CRShell, AdminShell
-        │   ├── motion/             # CinemaModal, GalleryLightbox, FadeDeck, RevealRow, UnderlineTabs
-        │   ├── public/             # HeroSlideshow, AboutStoryDeck, WingsIndex, EventCard, LeaderCard
-        │   ├── portal/             # DayTabs7, ScheduleSlotCard, OffDayBanner, WhatsAppCopyButton,
-        │   │                       # DrivePreviewModal, ResourceFilterBar
-        │   └── ui/                 # Minimal accessible primitives restyled to CCS monochrome tokens
-        ├── data/
-        │   └── club.ts             # Centralized editable club branding, copy & fallback data
+        │   ├── site/               # Navbar (left hamburger + 4 desktop links: About, Events, Academics, Campus), Footer, public pages/cards
+        │   ├── portal/             # PortalRouteShell, PortalShell, PortalUi, portal pages
+        │   ├── cr/                 # CrRouteShell, CrShell, CR pages
+        │   ├── routine/            # Shared CR/Admin RoutineManager (two tabs)
+        │   └── admin/              # AdminShell, content panels, media uploader, modals, toast, UI
+        ├── config/site.ts          # Static navigation + static logo.jpeg import (SITE_LOGO_IMAGE/SITE_LOGO_SRC)
+        ├── types/                  # Shared API/response types
         └── lib/
-            ├── auth-client.ts      # Better Auth React client pointing at NEXT_PUBLIC_AUTH_URL
+            ├── auth-client.ts      # Better Auth React client
             ├── api.ts              # Credentialed fetch wrapper for backend REST API
-            ├── dhakaTime.ts        # Frontend display helpers locked to Asia/Dhaka
-            └── drive.ts            # Client-side preview URL helper mirroring backend validator
+            ├── dhakaTime.ts        # Asia/Dhaka display helpers
+            ├── portal.ts / cr.ts / routine.ts # Portal, CR and daily-routine helpers
+            ├── publicContent.ts / publicServer.ts # Public page helpers
+            └── useNow.ts / useUnsavedChanges.ts
 ```
+
+### Live Routes (Built)
+
+- **Public:** `/`, `/about`, `/academics`, `/events`, `/events/[slug]`, `/blog`, `/blog/[slug]`, `/contact`, `/donate`, `/join` (new-member sign-up only with active `cohortId`), `/robots.txt`, `/sitemap.xml`. `/academics` is intentionally excluded from `sitemap.xml` because it is disallowed in `robots.txt` (approved-user hub with an Unauthorized gate).
+- **Student Portal:** `/portal`, `/portal/routine`, `/portal/resources`, `/portal/notices`, `/portal/profile`.
+- **CR Panel:** `/cr`, `/cr/routine`, `/cr/resources`, `/cr/results`, `/cr/students`, `/cr/announcements`, `/cr/events`.
+- **Admin Console:** `/admin`, `/admin/content`, `/admin/cohorts`, `/admin/users`, `/admin/donations`, `/admin/routines`, `/admin/resources`, `/admin/results`, `/admin/audit-logs`, `/admin/memberships` (legacy archive only).
 
 ---
 
@@ -131,15 +147,23 @@ Better Auth requires ES Modules (no CommonJS). Express MUST apply CORS first, mo
 ### D. Server-Side Cohort Scoping (Zero Trust on UI)
 - The frontend hides unauthorized buttons for clean UX, **never for security**.
 - Every `/api/portal/*`, `/api/cr/*`, and `/api/admin/*` route resolves the caller's session directly through Better Auth on the server, loads their database user state (`role`, `status`, `cohortId`, `department`), and validates access before running any query.
-- **Cohort Handover Invariance:** Routines, overrides, and student memberships bind to `cohortId`, never `crUserId`. Swapping a CR when a new semester begins updates only the Cohort's assigned CR pointer and user roles—zero schedule or approval data is lost.
+- **Cohort Handover Invariance:** Daily schedules, generic routine references, template slots, and student memberships bind to `cohortId`, never `crUserId`. Swapping a CR when a new semester begins updates only the Cohort's assigned CR pointer and user roles—zero schedule or approval data is lost.
 
-### E. Strict 7-Day `Asia/Dhaka` Scheduling Engine
+### E. Night-Before Confirmed Daily Schedule & Reference Routine
 - Both backend and frontend calculate "today" and "tomorrow" strictly in **`Asia/Dhaka` (UTC+6)**—never server UTC.
 - Day order enum is `SAT`, `SUN`, `MON`, `TUE`, `WED`, `THU`, `FRI`. No weekend-skipping logic exists anywhere.
-- **Tomorrow Resolution Algorithm:** Take current `Asia/Dhaka` calendar date → add exactly 1 calendar day (`Today + 1`). Look up `ScheduleOverride` for `(cohortId, targetDate)`, recurring `RoutineSlot` matching `targetDate`'s day of week, and `CampusEvent` on `targetDate`. Emit one of three explicit states: `SCHEDULED`, `OFF_DAY`, or `EMPTY` (with an optional hint for the next scheduled slot ahead).
+- Teachers do not reliably follow a fixed weekly routine, so the student source of truth is **`DailySchedule`** keyed uniquely by `(cohortId, date)`: CR/Admin confirms each date the night before as `CONFIRMED` (ordered classes with `CANCELLED`, `ROOM_CHANGED`, `RESCHEDULED`, `EXTRA_CLASS` statuses, `generalNote`, `publishedAt`, author details) or `OFF_DAY` (optional reason, empty classes). A missing document means **`NOT_CONFIRMED`** with empty classes.
+- Student APIs (`/api/portal/overview`, `/api/portal/routine`) and CR overview read only `DailySchedule` — they never auto-show unconfirmed `RoutineSlot` rows. `RoutineSlot` rows remain optional saved templates for "Copy From" drafting only; legacy `ScheduleOverride` records are not student-facing.
+- Each `Cohort.genericRoutine` stores the official semester routine as a Cloudinary photo (`${CLOUDINARY_FOLDER}/routines`, delivered `f_auto/q_auto/c_limit,w_2000` for readable timetable text) and/or a validated HTTPS Drive PDF link (`drive.google.com`/`docs.google.com`, preserving `resourcekey`), with a label/note shown as **reference only**.
+- `/cr/routine` and `/admin/routines` expose two tabs: **Confirm Classes** and **Official / Generic Routine**. `/portal/routine` exposes **Daily Confirmed Classes** and **Official / Generic Routine**. `GET /api/cr/routine/day` / `PUT` / `DELETE` and `/day/copy` manage nightly daily states; `/generic` and `/generic/image` manage the reference routine; every mutation writes `AuditLog`.
 
-### F. Zero-Storage Study Resources Architecture
-All Lecture Notes and Previous Exam Questions store validated Google Drive/Docs links only. No multipart upload parsers, no GridFS blobs, and no third-party storage SDKs exist in either folder. Embeds are rendered lazily inside the cinema-contrast modal only when a student opens an item, with immediate fallback to **Open in Drive**.
+### F. Storage & Content Boundaries
+- **Club/public imagery:** Cloudinary stores every CMS-managed image (banners, campus, gallery, event/programme covers, leadership portraits, blog covers, partner logos, and official routine photos). The only static public image is the club crest at `frontend/public/images/logo.jpeg`, imported statically through `frontend/src/config/site.ts` (`SITE_LOGO_IMAGE` / content-hashed `SITE_LOGO_SRC`) so browsers get cache-busted URLs.
+- **Study resources:** All Lecture Notes and Previous Exam Questions store validated HTTPS Google Drive/Docs links only. No multipart upload parser or storage is used for them, and no PDFs/files are stored in MongoDB or Cloudinary. Embeds render lazily in the cinema-contrast preview modal with an immediate **Open in Drive** fallback.
+- **Membership & self-service:** Every approved STEC student is a club member automatically (`isClubMember === (status === "APPROVED")`). `/join` is signed-in new-member sign-up only via `POST /api/public/join`; it accepts preferred `cohortId` (resolving canonical `department`/`batchLabel`) or legacy `department`+`batchLabel`, plus `studentId` and optional `phone`. Students can update their own `cohortId` and optional `studentId` via `PATCH /api/me/cohort`; any accepted change sets `status: PENDING`, `isClubMember: false`, and stores `pendingChangeSummary` for CR/Admin queues until re-approved. CR/Admin batch bindings are Admin-managed; no `/api/onboarding` route exists.
+- **Donations:** Separate and voluntary: `/donate`, `/api/public/donations`, and `/admin/donations`. Payment methods start empty.
+- **Public write protection:** `POST /api/public/contact` is rate-limited to **12 requests per 10 minutes per IP** (alongside `/join` and `/donations`).
+- **Admin content workspace:** `/admin/content` uses a sticky inner section sidebar with `?section=<key>` deep links (two groups: Homepage Sections and Lists & Messages) instead of horizontal tabs; Homepage Section edits share unsaved `SiteContent` state and a sticky Save/Discard bar, while list/media panels auto-save inside each item.
 
 ### G. Next.js 16+ Compatibility Note
 If `frontend/` uses Next.js 16+, route-level optimistic redirects belong in `proxy.ts` (replacing `middleware.ts`). Always treat cookie presence checks as UX redirects only—actual authorization happens in protected API calls and server checks against Better Auth.
