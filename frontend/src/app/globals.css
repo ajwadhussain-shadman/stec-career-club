@@ -1,0 +1,15 @@
+@layer reset, theme, base, astryx-base, astryx-theme, components, utilities;
+
+@import "@astryxdesign/core/reset.css";
+@import "@astryxdesign/core/astryx.css";
+@import "tailwindcss";
+
+/* Astryx's reset.css follows the OS color scheme; keep the app on light
+   tokens unless a .dark class is explicitly applied to <html>. */
+:where(html:not([data-theme])) {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+}
