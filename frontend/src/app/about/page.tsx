@@ -5,7 +5,7 @@ import { AboutPage } from "@/components/site/AboutPage";
 export const metadata: Metadata = {
  title: "About",
  description:
-  "Learn about Career Club STEC (CCS), its story, mission, values, leadership team and partners at Sylhet Textile Engineering College.",
+  "Learn about Career Club STEC (CCS), founded on 5 March 2026 at Sylhet Textile Engineering College (Est. 2025, BUTEX-affiliated), South Surma, Sylhet — our story, values, leadership team and partners.",
 };
 
 function AboutFallback() {

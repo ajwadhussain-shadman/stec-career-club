@@ -1,5 +1,9 @@
 import Image from "next/image";
 import { SITE_LOGO_SRC } from "@/config/site";
+import {
+  CLUB_FOUNDING_DATE_LABEL,
+  CLUB_FULL_NAME,
+} from "@/lib/founding";
 import { cn } from "@/lib/cn";
 
 export type DepartmentBadgeKey = "yarn" | "fabric" | "wet-process" | "apparel";
@@ -292,10 +296,10 @@ export function PlainWeaveMark({
 
 /** Woven garment-hem label for the club identity. */
 export function WovenClubBadge({
-  establishedLabel = "Est. 5 March 2026",
+  clubFoundedLabel = `Club Founded ${CLUB_FOUNDING_DATE_LABEL}`,
   className,
 }: {
-  establishedLabel?: string;
+  clubFoundedLabel?: string;
   className?: string;
 }) {
   return (
@@ -319,14 +323,14 @@ export function WovenClubBadge({
         className="relative h-5 w-5 shrink-0 object-contain"
       />
       <span className="relative text-[12px] font-semibold leading-none text-[#14294B]">
-        Career Club STEC
+        {CLUB_FULL_NAME}
       </span>
       <span
         aria-hidden
         className="relative h-3.5 w-px shrink-0 bg-[#14294B]/20"
       />
       <span className="relative text-[11.5px] font-medium leading-none text-[#5B6472] tabular-nums">
-        {establishedLabel}
+        {clubFoundedLabel}
       </span>
     </div>
   );

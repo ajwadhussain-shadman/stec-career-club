@@ -73,11 +73,11 @@ export function MediaCollectionPage({
  const copy =
   kind === "campus"
    ? {
-      eyebrow: "Career Club STEC",
+      eyebrow: "Career Club STEC (CCS)",
       title: settings?.campusTitle?.trim() || "Campus at STEC",
       description:
        settings?.campusDescription?.trim() ||
-       "Classrooms, labs and shared spaces at Sylhet Textile Engineering College.",
+       "Classrooms, labs and shared spaces at Sylhet Textile Engineering College, South Surma, Sylhet.",
       emptyTitle: "No campus photos yet",
       emptyText:
        "Campus photos will appear here once added in the admin panel.",
@@ -85,10 +85,10 @@ export function MediaCollectionPage({
      }
    : {
       eyebrow: "Photo Gallery",
-      title: settings?.galleryTitle?.trim() || "From the First Chapter",
+      title: settings?.galleryTitle?.trim() || "Moments at Career Club STEC (CCS)",
       description:
        settings?.galleryDescription?.trim() ||
-       "Workshops, campus moments and student-led events as they happen.",
+       "Seminars, workshops, campus moments and student-led events from Career Club STEC (CCS).",
       emptyTitle: "No gallery photos yet",
       emptyText:
        "Club photos will appear here as the first workshops and campus moments happen.",

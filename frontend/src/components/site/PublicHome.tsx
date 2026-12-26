@@ -22,7 +22,11 @@ import {
 } from "@/config/site";
 import { api, errorMessage } from "@/lib/api";
 import { cn } from "@/lib/cn";
-import { foundingYearOf } from "@/lib/founding";
+import {
+  CLUB_FULL_NAME,
+  COLLEGE_ESTABLISHED_YEAR,
+  foundingYearOf,
+} from "@/lib/founding";
 import type {
  LightboxItem,
  MediaItem,
@@ -200,9 +204,9 @@ export function PublicHome() {
    }));
   }
   const fallback: Array<{ value: string; label: string }> = [
-   { value: "", label: `Est. ${foundingYearOf(settings?.foundingDate)}` },
+   { value: "", label: `Club Founded ${foundingYearOf(settings?.foundingDate)}` },
+   { value: "", label: `College Est. ${COLLEGE_ESTABLISHED_YEAR}` },
    { value: "", label: "4 Departments" },
-   { value: "", label: "Sylhet Campus" },
    { value: "", label: "Affiliated with BUTEX" },
   ];
   return fallback;
@@ -238,12 +242,7 @@ export function PublicHome() {
  };
 
  const heroEyebrowRaw = settings?.heroEyebrow?.trim() ?? "";
- const heroEyebrow =
-  heroEyebrowRaw === "" ||
-  (heroEyebrowRaw.toUpperCase().includes("FOUNDING CHAPTER") &&
-   heroEyebrowRaw.toUpperCase().includes("BUTEX-AFFILIATED"))
-   ? "Sylhet Textile Engineering College"
-   : heroEyebrowRaw;
+ const heroEyebrow = heroEyebrowRaw || CLUB_FULL_NAME;
  const heroPrimaryLabel = settings?.heroPrimaryCtaLabel?.trim() || "Join the Club";
  const heroPrimaryHref = settings?.heroPrimaryCtaUrl?.trim() || "/join";
  const heroSecondaryLabel = settings?.heroSecondaryCtaLabel?.trim() || "Explore Events";
@@ -311,7 +310,7 @@ export function PublicHome() {
    ) : error && !data ? (
     <main className="flex flex-1 items-center justify-center px-4 py-20 sm:px-6">
      <div className="w-full max-w-lg rounded-2xl border border-hairline bg-canvas p-6 sm:p-8">
-      <p className="text-[13px] font-medium text-navy">Career Club STEC</p>
+      <p className="text-[13px] font-medium text-navy">{CLUB_FULL_NAME}</p>
       <h1 className="mt-2.5 font-display text-[1.45rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink sm:text-[1.7rem]">
        Site content is unavailable
       </h1>
@@ -345,7 +344,7 @@ export function PublicHome() {
           className="mt-1.5"
          >
           <h1 className="break-words text-balance font-display text-[1.6rem] font-semibold leading-[1.08] tracking-[-0.025em] text-white sm:text-[2rem] md:text-[clamp(2.15rem,3.4vw,3.15rem)]">
-           {settings.heroHeadline.trim() || "Shaping Sylhet's Next Textile Leaders."}
+           {settings.heroHeadline.trim() || "Connecting Students with Opportunities, Knowledge & Careers."}
           </h1>
          </AssemblePlate>
 
@@ -578,7 +577,7 @@ export function PublicHome() {
       <AssembleSection
        id="about"
        title={settings.aboutTitle.trim() || "Why Join Now"}
-       subtitle="Founding Chapter Roadmap"
+       subtitle="Club Roadmap"
        seeAllHref="/about"
        sectionClassName="bg-canvas-alt"
        itemCount={roadmap.length + 1}
@@ -629,7 +628,7 @@ export function PublicHome() {
        title={settings.campusTitle.trim() || "Campus at STEC"}
        subtitle={
         settings.campusDescription.trim() ||
-        "Classrooms, labs and shared spaces at Sylhet Textile Engineering College."
+        "Classrooms, labs and shared spaces at Sylhet Textile Engineering College, South Surma, Sylhet."
        }
        seeAllHref="/campus"
        titleDirection="left"
@@ -700,10 +699,10 @@ export function PublicHome() {
      <RevealSection>
       <AssembleSection
        id="gallery"
-       title={settings.galleryTitle?.trim() || "From the First Chapter"}
+       title={settings.galleryTitle?.trim() || "Moments at Career Club STEC (CCS)"}
        subtitle={
         settings.galleryDescription?.trim() ||
-        "Workshops, campus moments and student-led events as they happen."
+        "Seminars, workshops, campus moments and student-led events from Career Club STEC (CCS)."
        }
        seeAllHref="/gallery"
        sectionClassName="bg-canvas-alt"

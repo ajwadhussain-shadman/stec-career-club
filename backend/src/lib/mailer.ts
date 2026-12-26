@@ -20,7 +20,7 @@ interface EmailContent {
   text: string;
 }
 
-const SUBJECT = "Reset your Career Club STEC password";
+const SUBJECT = "Reset your Career Club STEC (CCS) password";
 const EXPIRY_NOTE = "This link expires in 1 hour.";
 const IGNORE_NOTE =
   "If you didn't request this, you can safely ignore this email.";
@@ -66,14 +66,14 @@ export function buildPasswordResetEmail(
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;background:#FFFFFF;border:1px solid #E5E3DC;border-radius:6px;overflow:hidden;">
             <tr>
               <td style="background:#14294B;padding:20px 28px;color:#FFFFFF;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:17px;font-weight:600;letter-spacing:-0.01em;">
-                Career Club STEC
+                Career Club STEC (CCS)
               </td>
             </tr>
             <tr>
               <td style="padding:28px;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#11151C;">
                 <p style="margin:0 0 14px;font-size:15px;line-height:1.6;">${safeGreeting}</p>
                 <p style="margin:0 0 22px;font-size:15px;line-height:1.6;color:#3F4854;">
-                  We received a request to reset your Career Club STEC password. Use the button below to choose a new password.
+                  We received a request to reset your Career Club STEC (CCS) password. Use the button below to choose a new password.
                 </p>
                 <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 22px;">
                   <tr>
@@ -93,7 +93,7 @@ export function buildPasswordResetEmail(
                 </p>
                 <p style="margin:0;padding-top:18px;border-top:1px solid #E5E3DC;font-size:12px;line-height:1.6;color:#525A66;">
                   Sent by ${sender}<br />
-                  Career Club STEC, Sylhet Textile Engineering College
+                  Career Club STEC (CCS), Sylhet Textile Engineering College (Est. 2025) · Affiliated with BUTEX · South Surma, Sylhet
                 </p>
               </td>
             </tr>
@@ -107,7 +107,7 @@ export function buildPasswordResetEmail(
   const text = [
     greeting,
     "",
-    "We received a request to reset your Career Club STEC password.",
+    "We received a request to reset your Career Club STEC (CCS) password.",
     "",
     "Reset Your Password:",
     input.resetUrl,
@@ -116,8 +116,8 @@ export function buildPasswordResetEmail(
     "",
     "If the button in the HTML email doesn't work, copy and paste the link above into your browser.",
     "",
-    "Career Club STEC",
-    "Sylhet Textile Engineering College",
+    "Career Club STEC (CCS)",
+    "Sylhet Textile Engineering College (Est. 2025) · Affiliated with BUTEX · South Surma, Sylhet",
   ].join("\n");
 
   return { subject: SUBJECT, html, text };

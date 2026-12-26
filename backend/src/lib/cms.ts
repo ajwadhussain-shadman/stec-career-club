@@ -117,9 +117,26 @@ const DEFAULT_PILLARS = [
 ];
 
 const DEFAULT_ROADMAP = [
-  { stage: "STEP 01", title: "Founding Semester", description: "Launch, orientation, and the first core team.", order: 0 },
-  { stage: "STEP 02", title: "Skill Building", description: "Workshops, CV clinics, and peer practice circles.", order: 1 },
-  { stage: "STEP 03", title: "Industry Exposure", description: "Mill visits, guest talks, and the first career fair.", order: 2 },
+  {
+    stage: "STEP 01",
+    title: "Club Founded",
+    description:
+      "Founded on 5 March 2026 to connect students with opportunities, knowledge and careers.",
+    order: 0,
+  },
+  {
+    stage: "STEP 02",
+    title: "Skill Building",
+    description:
+      "Workshops, seminars, CV clinics, and peer practice circles.",
+    order: 1,
+  },
+  {
+    stage: "STEP 03",
+    title: "Industry Exposure",
+    description: "Mill visits, guest talks, and industry connections.",
+    order: 2,
+  },
 ];
 
 const MONTH_NAMES = [
@@ -152,23 +169,23 @@ export function formatFoundingDateLabel(value: string): string {
 }
 
 const DEFAULT_SITE_COPY = {
-  heroEyebrow: "Sylhet Textile Engineering College",
-  heroHeadline: "Shaping Sylhet's Next Textile Leaders.",
+  heroEyebrow: "Career Club STEC (CCS)",
+  heroHeadline: "Connecting Students with Opportunities, Knowledge & Careers.",
   heroSubheadline:
-    "A student-led career community at Sylhet Textile Engineering College connecting classrooms to industry through workshops, CV clinics, and real exposure.",
+    "A student-led career community at Career Club STEC (CCS), Sylhet Textile Engineering College, South Surma, Sylhet.",
   heroPrimaryCtaLabel: "Join the Club",
   heroPrimaryCtaUrl: "/join",
   heroSecondaryCtaLabel: "Explore Events",
   heroSecondaryCtaUrl: "/#events",
-  aboutTitle: "Why Join Now",
+  aboutTitle: "Dream → Plan → Achieve",
   aboutDescription:
-    "A founding chapter built to connect STEC students with the textile industry from day one. We are starting small, thinking long-term, and opening every door we can for our first members.",
+    "Career Club STEC (CCS) is a student-led club founded on 5 March 2026 at Sylhet Textile Engineering College, South Surma, Sylhet. Since launch we have hosted seminars, workshops, and inter-college collaborations, and welcomed the college's 2nd batch at Orientation & Fresher Reception 2026.",
   campusTitle: "Campus at STEC",
   campusDescription:
-    "Classrooms, labs and shared spaces at Sylhet Textile Engineering College where the founding chapter meets, learns and builds.",
+    "Classrooms, labs and shared spaces at Sylhet Textile Engineering College, South Surma, Sylhet, where Career Club STEC (CCS) meets, learns and builds.",
   programmesTitle: "Events & Programmes",
   programmesDescription:
-    "Workshops, career clinics, factory visits and campus sessions — published here as they are announced.",
+    "Workshops, seminars, career sessions and campus events — published here as they are announced.",
   pillarsTitle: "What We Build Together",
   pillarsIntro: "Four practical tracks that connect classroom learning to real career confidence.",
   pathwaysTitle: "Choose Your Path",
@@ -178,13 +195,15 @@ const DEFAULT_SITE_COPY = {
   pathwaysGuestTitle: "For Industry & Guests",
   pathwaysGuestText:
     "Mentor students, host a factory visit, or speak at a session. We would love to hear from you.",
-  galleryTitle: "From the First Chapter",
-  galleryDescription: "Workshops, campus moments and student-led events as they happen.",
+  galleryTitle: "Moments at Career Club STEC (CCS)",
+  galleryDescription:
+    "Seminars, workshops, campus moments and student-led events from Career Club STEC (CCS).",
   identityStrip:
-    "Yarn Engineering, Fabric Engineering, Wet Process Engineering, Apparel Engineering, Affiliated with BUTEX, Founding Cohort",
-  footerTagline: "Building confident textile professionals together.",
+    "Yarn Engineering, Fabric Engineering, Wet Process Engineering, Apparel Engineering, Affiliated with BUTEX, Open to All Batches",
+  footerTagline: "Learn. Explore. Connect. Grow.",
   disambiguationLine:
-    "Sylhet Textile Engineering College (STEC) — a founding chapter affiliated with BUTEX.",
+    "Career Club STEC (CCS) · Sylhet Textile Engineering College, South Surma, Sylhet.",
+  contactAddress: "Sylhet Textile Engineering College, South Surma, Sylhet",
 } as const;
 
 type DefaultSiteCopyKey = keyof typeof DEFAULT_SITE_COPY;
@@ -270,7 +289,7 @@ export function serializeSiteContent(doc: SiteContentShape | null | undefined) {
       })),
     contactEmail: doc?.contactEmail ?? "",
     contactPhone: doc?.contactPhone ?? "",
-    contactAddress: doc?.contactAddress ?? "",
+    contactAddress: defaulted("contactAddress"),
     socialLinks: [...(doc?.socialLinks ?? [])].map((item) => ({
       label: item.label,
       url: item.url,

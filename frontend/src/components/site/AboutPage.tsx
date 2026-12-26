@@ -4,7 +4,12 @@ import Image from "next/image";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, errorMessage } from "@/lib/api";
 import { cn } from "@/lib/cn";
-import { formatFoundingDate } from "@/lib/founding";
+import {
+  CLUB_FULL_NAME,
+  CLUB_IDENTITY_LINE,
+  COLLEGE_ESTABLISHED_YEAR,
+  formatFoundingDate,
+} from "@/lib/founding";
 import {
   formatEventCategory,
   identityItemsFromSettings,
@@ -309,13 +314,11 @@ export function AboutPage() {
       });
   }, [leaders]);
 
-  const title = settings?.aboutTitle?.trim() || "About Career Club STEC";
+  const title = settings?.aboutTitle?.trim() || "About Career Club STEC (CCS)";
   const story = settings?.aboutDescription?.trim() || "";
-  const affiliation = settings?.disambiguationLine?.trim() || "";
+  const affiliation =
+    settings?.disambiguationLine?.trim() || CLUB_IDENTITY_LINE;
   const foundingLabel = formatFoundingDate(settings?.foundingDate);
-  const aviation = [affiliation, identityItems.join(" — ")]
-    .filter(Boolean)
-    .join(" — ");
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-clip bg-canvas-alt">
@@ -325,7 +328,7 @@ export function AboutPage() {
       ) : error ? (
         <main className="flex flex-1 items-center justify-center px-5 py-24 sm:px-8">
           <div className="w-full max-w-lg rounded-2xl border border-hairline bg-canvas p-8 sm:p-10">
-            <p className="text-sm font-medium text-navy">Career Club STEC</p>
+            <p className="text-sm font-medium text-navy">Career Club STEC (CCS)</p>
             <h1 className="mt-2.5 font-display text-[1.45rem] font-semibold tracking-[-0.02em] text-ink">
               About could not load
             </h1>
@@ -340,7 +343,9 @@ export function AboutPage() {
         <main className="flex-1">
           <section className="border-b border-hairline bg-canvas-alt">
             <div className={cn(SECTION_PAD, "py-10 sm:py-12 lg:py-14")}>
-              <p className="text-sm font-medium text-ink-muted">Career Club STEC</p>
+              <p className="text-sm font-medium text-ink-muted">
+                {CLUB_FULL_NAME}
+              </p>
               <h1 className="mt-2 max-w-[22ch] text-balance font-display text-[1.65rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink sm:text-[2rem]">
                 {title}
               </h1>
@@ -356,14 +361,33 @@ export function AboutPage() {
                   ))}
                 </ul>
               ) : null}
-              {aviation ? (
+              {affiliation ? (
                 <p className="mt-5 max-w-[62ch] text-[15px] leading-7 text-ink-muted">
-                  {aviation}
+                  {affiliation}
                 </p>
               ) : null}
-              <p className="mt-4 text-sm text-ink-muted tabular-nums">
-                Founded {foundingLabel}
-              </p>
+              <dl className="mt-4 flex flex-col gap-1.5 text-sm leading-6 text-ink-secondary sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5">
+                <div>
+                  <dt className="inline font-medium text-ink">Club Founded:</dt>{" "}
+                  <dd className="inline tabular-nums">{foundingLabel}</dd>
+                </div>
+                <div>
+                  <dt className="inline font-medium text-ink">
+                    College Established:
+                  </dt>{" "}
+                  <dd className="inline">{COLLEGE_ESTABLISHED_YEAR}</dd>
+                </div>
+                <div>
+                  <dt className="inline font-medium text-ink">College:</dt>{" "}
+                  <dd className="inline">
+                    Sylhet Textile Engineering College (Est. 2025)
+                  </dd>
+                </div>
+                <div>
+                  <dt className="inline font-medium text-ink">Campus:</dt>{" "}
+                  <dd className="inline">South Surma, Sylhet</dd>
+                </div>
+              </dl>
             </div>
           </section>
 

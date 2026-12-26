@@ -11,13 +11,13 @@ export function AuthPageLayout({ children }: { children: ReactNode }) {
      <Link
       href="/"
       className="flex min-w-0 items-center gap-2.5 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#14294B]"
-      aria-label="Career Club STEC home"
+      aria-label="Career Club STEC (CCS) home"
      >
       <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#E5E3DC] bg-white p-1">
        <Logo size={32} className="h-full w-full object-contain" />
       </span>
       <span className="truncate font-display text-[15px] font-semibold tracking-[-0.02em] text-[#14294B]">
-       Career Club STEC
+       Career Club STEC (CCS)
       </span>
      </Link>
      <Link
@@ -35,7 +35,7 @@ export function AuthPageLayout({ children }: { children: ReactNode }) {
 
    <footer className="border-t border-[#E5E3DC] px-4 py-5 text-center text-[12px] text-[#525A66]">
     <p>
-     Career Club STEC · Sylhet Textile Engineering College ·{" "}
+     Career Club STEC (CCS) · Sylhet Textile Engineering College (Est. 2025) · South Surma, Sylhet ·{" "}
      <Link
       href="/contact"
       className="font-medium text-[#14294B] underline decoration-[#CFCBC1] underline-offset-4 hover:decoration-[#14294B]"

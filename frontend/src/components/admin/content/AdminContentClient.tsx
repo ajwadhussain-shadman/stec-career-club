@@ -65,13 +65,13 @@ const HOMEPAGE_SECTIONS: SectionDef[] = [
     key: "about",
     label: "About & Club Story",
     description:
-      "The club story, mission, vision, values, STEC / BUTEX identity note, affiliation strip and founding date.",
+      "The club story, mission, vision, values, club founding date (5 March 2026), college identity (Est. 2025), affiliation strip and remaining STEC / BUTEX identity copy.",
   },
   {
     key: "focus",
     label: "Wings, Focus & Roadmap",
     description:
-      "The four practical focus pillars and the three-step founding chapter roadmap.",
+      "The four practical focus pillars and the three-step club roadmap.",
   },
   {
     key: "campus",

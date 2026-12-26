@@ -9,7 +9,10 @@ import {
   SITE_LOGO_ALT,
   SITE_LOGO_SRC,
 } from "@/config/site";
-import { formatFoundingDate } from "@/lib/founding";
+import {
+  COLLEGE_IDENTITY_LINE,
+  formatFoundingDate,
+} from "@/lib/founding";
 import { cn } from "@/lib/cn";
 import { useNow } from "@/lib/useNow";
 import type { SiteContent } from "@/types/cms";
@@ -166,7 +169,7 @@ export function Footer({ settings }: { settings: SiteContent | null }) {
               />
               <div className="min-w-0">
                 <p className="text-[15px] font-semibold leading-tight text-white">
-                  Career Club STEC
+                  Career Club STEC (CCS)
                 </p>
                 <p className="mt-0.5 text-[12.5px] leading-[1.4] text-slate-300">
                   Sylhet Textile Engineering College
@@ -175,12 +178,14 @@ export function Footer({ settings }: { settings: SiteContent | null }) {
             </div>
 
             <p className="mt-4 max-w-[38ch] text-[13px] leading-[1.6] text-slate-300">
-              {tagline ||
-                "Connecting classrooms to industry through workshops, CV clinics, and real exposure."}
+              {tagline || "Learn. Explore. Connect. Grow."}
             </p>
 
             <p className="mt-3 text-[12px] text-slate-400 tabular-nums">
-              Est. {foundingLabel} · Affiliated with BUTEX
+              Club Founded: {foundingLabel}
+            </p>
+            <p className="mt-1.5 max-w-[48ch] text-[12px] leading-[1.5] text-slate-400">
+              {COLLEGE_IDENTITY_LINE}
             </p>
 
             {socials.length > 0 ? (

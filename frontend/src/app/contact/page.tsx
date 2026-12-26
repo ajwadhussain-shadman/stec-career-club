@@ -5,7 +5,7 @@ import { ContactPage } from "@/components/site/ContactPage";
 export const metadata: Metadata = {
  title: "Contact",
  description:
-  "Contact Career Club STEC by email, phone or the campus contact form. Send questions, ideas or feedback to the club team.",
+  "Contact Career Club STEC (CCS) at Sylhet Textile Engineering College, South Surma, Sylhet. Send questions, ideas or feedback to the club team through the campus contact form.",
 };
 
 function ContactFallback() {

@@ -5,7 +5,7 @@ import { EventsIndex } from "@/components/site/EventsIndex";
 export const metadata: Metadata = {
  title: "Events & Programmes",
  description:
-  "Browse upcoming and past Career Club STEC events, seminars, workshops and programmes at Sylhet Textile Engineering College.",
+  "Browse Career Club STEC (CCS) events, seminars, workshops and programmes at Sylhet Textile Engineering College, South Surma, Sylhet.",
 };
 
 function EventsFallback() {

@@ -1,6 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+import {
+  CAMPUS_LOCATION,
+  CLUB_FULL_NAME,
+} from "@/lib/founding";
 import { api, errorMessage } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { socialLinksFromSettings } from "@/lib/publicContent";
@@ -62,7 +66,7 @@ export function ContactPage() {
 
  const email = settings?.contactEmail?.trim() ?? "";
  const phone = settings?.contactPhone?.trim() ?? "";
- const address = settings?.contactAddress?.trim() ?? "";
+ const address = settings?.contactAddress?.trim() || CAMPUS_LOCATION;
  const telHref = phone.replace(/[^\d+]/g, "");
  const hasContact = email !== "" || phone !== "" || address !== "";
  const socials = useMemo(() => socialLinksFromSettings(settings), [settings]);
@@ -123,7 +127,7 @@ export function ContactPage() {
    <main className="flex-1">
     <section className="border-b border-hairline bg-canvas-alt">
      <div className={cn(SECTION_PAD, "py-12 lg:py-16")}>
-      <p className="text-sm font-medium text-ink-muted">Career Club STEC</p>
+      <p className="text-sm font-medium text-ink-muted">{CLUB_FULL_NAME}</p>
       <h1 className="mt-3 max-w-[18ch] text-balance font-display text-4xl font-semibold leading-[1.08] tracking-[-0.03em] text-ink sm:text-5xl">
        Contact
       </h1>

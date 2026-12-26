@@ -49,7 +49,7 @@ const MODULES: ReadonlyArray<{
 
 /**
  * Four-module white editorial chassis rail between the hero banner and the
- * Founding Chapter block. CMS identityStrip labels stay editable while the
+ * homepage spotlight block. CMS identityStrip labels stay editable while the
  * four bespoke department emblems/geometry remain fixed.
  */
 export function SuitChassisStrip({ items }: { items?: string[] }) {

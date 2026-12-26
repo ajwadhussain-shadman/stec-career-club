@@ -132,16 +132,16 @@ export function SiteContentSectionFields({
       value={content.heroEyebrow}
       onChange={(e) => update("heroEyebrow", e.target.value)}
       maxLength={120}
-      placeholder="Sylhet Textile Engineering College"
-      hint="Example: Sylhet Textile Engineering College"
+      placeholder="Career Club STEC (CCS)"
+      hint="Example: Career Club STEC (CCS)"
      />
      <TextField
       label="Main Title"
       value={content.heroHeadline}
       onChange={(e) => update("heroHeadline", e.target.value)}
       maxLength={200}
-      placeholder="Shaping Sylhet's Next Textile Leaders."
-      hint="Example: Shaping Sylhet's Next Textile Leaders."
+      placeholder="Connecting Students with Opportunities, Knowledge & Careers."
+      hint="Example: Connecting Students with Opportunities, Knowledge & Careers."
      />
     </div>
     <TextAreaField
@@ -150,7 +150,7 @@ export function SiteContentSectionFields({
      value={content.heroSubheadline}
      onChange={(e) => update("heroSubheadline", e.target.value)}
      maxLength={600}
-     placeholder="A student-led career community at Sylhet Textile Engineering College connecting classrooms to industry through workshops, CV clinics, and real exposure."
+     placeholder="A student-led career community at Career Club STEC (CCS), Sylhet Textile Engineering College, South Surma, Sylhet."
      hint="1–2 short sentences introducing the club."
     />
     <div className="grid gap-4 sm:grid-cols-2">
@@ -202,7 +202,7 @@ export function SiteContentSectionFields({
      value={content.identityStrip ?? ""}
      onChange={(e) => update("identityStrip", e.target.value)}
      maxLength={600}
-     placeholder="Yarn Engineering, Fabric Engineering, Wet Process Engineering, Apparel Engineering, Affiliated with BUTEX, Founding Cohort"
+     placeholder="Yarn Engineering, Fabric Engineering, Wet Process Engineering, Apparel Engineering, Affiliated with BUTEX, Open to All Batches"
      hint="Separate each item with a comma. Keep the list short so it scrolls neatly on phones."
     />
    </SectionCard>
@@ -218,7 +218,7 @@ export function SiteContentSectionFields({
      value={content.aboutTitle}
      onChange={(e) => update("aboutTitle", e.target.value)}
      maxLength={160}
-     placeholder="Why Join Now"
+     placeholder="Dream → Plan → Achieve"
     />
     <TextAreaField
      label="About Description"
@@ -226,7 +226,7 @@ export function SiteContentSectionFields({
      value={content.aboutDescription}
      onChange={(e) => update("aboutDescription", e.target.value)}
      maxLength={5000}
-     placeholder="A founding chapter built to connect STEC students with the textile industry from day one."
+     placeholder="Career Club STEC (CCS) is a student-led club founded on 5 March 2026 at Sylhet Textile Engineering College, South Surma, Sylhet. Since launch we have hosted seminars, workshops, and inter-college collaborations, and welcomed the college's 2nd batch at Orientation & Fresher Reception 2026."
     />
    </SectionCard>
    ) : null}
@@ -249,7 +249,7 @@ export function SiteContentSectionFields({
      value={content.campusDescription}
      onChange={(e) => update("campusDescription", e.target.value)}
      maxLength={5000}
-     placeholder="Classrooms, labs and shared spaces at Sylhet Textile Engineering College where the founding chapter meets, learns and builds."
+     placeholder="Classrooms, labs and shared spaces at Sylhet Textile Engineering College, South Surma, Sylhet, where Career Club STEC (CCS) meets, learns and builds."
     />
     <SectionPhotos section="campus" />
    </SectionCard>
@@ -265,7 +265,7 @@ export function SiteContentSectionFields({
      value={content.galleryTitle ?? ""}
      onChange={(e) => update("galleryTitle", e.target.value)}
      maxLength={160}
-     placeholder="From the First Chapter"
+     placeholder="Moments at Career Club STEC (CCS)"
     />
     <TextAreaField
      label="Gallery Description"
@@ -273,7 +273,7 @@ export function SiteContentSectionFields({
      value={content.galleryDescription ?? ""}
      onChange={(e) => update("galleryDescription", e.target.value)}
      maxLength={600}
-     placeholder="Workshops, campus moments and student-led events as they happen."
+     placeholder="Seminars, workshops, campus moments and student-led events from Career Club STEC (CCS)."
     />
     <SectionPhotos section="gallery" />
    </SectionCard>
@@ -297,7 +297,7 @@ export function SiteContentSectionFields({
      value={content.programmesDescription}
      onChange={(e) => update("programmesDescription", e.target.value)}
      maxLength={5000}
-     placeholder="Workshops, career clinics, factory visits and campus sessions — published here as they are announced."
+     placeholder="Workshops, seminars, career sessions and campus events — published here as they are announced."
     />
    </SectionCard>
    ) : null}
@@ -335,7 +335,7 @@ export function SiteContentSectionFields({
       value={content.pathwaysStudentText ?? ""}
       onChange={(e) => update("pathwaysStudentText", e.target.value)}
       maxLength={600}
-      placeholder="Join the founding chapter for workshops, CV clinics, class updates and a study library built around your batch."
+      placeholder="Every STEC student is a club member by default. Create your student account for workshops, CV clinics, class updates and a study library built around your batch."
      />
      <TextAreaField
       label="Guest Card Text"
@@ -430,7 +430,7 @@ export function SiteContentSectionFields({
 
    {section === "focus" ? (
    <SectionCard
-    title="Founding Chapter Roadmap (3 Steps)"
+    title="Club Roadmap (3 Steps)"
     description="The 3-step journey shown on the homepage under “Why Join Now”. The 3 starter steps are loaded below — change any line or add your own."
     actions={<Button size="sm" disabled={content.pipeline.length >= 12} onClick={() => update("pipeline", [...content.pipeline, { stage: `STEP ${String(content.pipeline.length + 1).padStart(2, "0")}`, title: "", description: "", order: content.pipeline.length } satisfies PipelineStage])}>+ Add Step</Button>}
    >
@@ -440,9 +440,9 @@ export function SiteContentSectionFields({
        <div key={index} className="space-y-3 border border-hairline bg-canvas-alt p-3">
         <div className="grid gap-3 sm:grid-cols-12">
          <TextField className="sm:col-span-3" label="Step Label" value={item.stage} onChange={(e) => update("pipeline", reindex(content.pipeline.map((entry, i) => (i === index ? { ...entry, stage: e.target.value } : entry))))} maxLength={40} placeholder="STEP 01" />
-         <TextField className="sm:col-span-9" label="Step Title" value={item.title} onChange={(e) => update("pipeline", reindex(content.pipeline.map((entry, i) => (i === index ? { ...entry, title: e.target.value } : entry))))} maxLength={120} placeholder="Example: Founding Semester" />
+         <TextField className="sm:col-span-9" label="Step Title" value={item.title} onChange={(e) => update("pipeline", reindex(content.pipeline.map((entry, i) => (i === index ? { ...entry, title: e.target.value } : entry))))} maxLength={120} placeholder="Example: Club Founded" />
         </div>
-        <TextAreaField label="Description" rows={2} value={item.description} onChange={(e) => update("pipeline", reindex(content.pipeline.map((entry, i) => (i === index ? { ...entry, description: e.target.value } : entry))))} maxLength={1500} placeholder="Example: Launch, orientation, and the first core team." />
+        <TextAreaField label="Description" rows={2} value={item.description} onChange={(e) => update("pipeline", reindex(content.pipeline.map((entry, i) => (i === index ? { ...entry, description: e.target.value } : entry))))} maxLength={1500} placeholder="Example: Founded on 5 March 2026 to connect students with opportunities, knowledge and careers." />
         <RowTools index={index} total={content.pipeline.length} onUp={() => moveIn("pipeline", index, -1)} onDown={() => moveIn("pipeline", index, 1)} onRemove={() => update("pipeline", reindex(content.pipeline.filter((_, i) => i !== index)))} />
        </div>
       ))}
@@ -454,7 +454,7 @@ export function SiteContentSectionFields({
    {section === "stats" ? (
    <SectionCard
     title="Club Numbers & Highlights"
-    description="Short facts and numbers shown under the homepage top section. Add up to 3 to replace the starter line (Est. 2025 — 4 Departments — Sylhet Campus). Leave empty to use the starter line."
+    description="Short facts and numbers shown under the homepage top section. Add up to 3 to replace the starter line (Club Founded 2026 — College Est. 2025 — 4 Departments — Affiliated with BUTEX). Leave empty to use the starter line."
     actions={<Button size="sm" disabled={content.highlights.length >= 12} onClick={() => update("highlights", [...content.highlights, { label: "", value: "", order: content.highlights.length } satisfies Highlight])}>+ Add Highlight</Button>}
    >
     {content.highlights.length === 0 ? <p className="text-sm text-ink-muted">No highlights yet.</p> : (
@@ -479,11 +479,11 @@ export function SiteContentSectionFields({
     description="Contact details, social links and the short tagline shown at the bottom of the website. Empty fields stay hidden."
    >
     <div className="grid gap-4 sm:grid-cols-2">
-     <TextField label="Contact Email" type="email" value={content.contactEmail} onChange={(e) => update("contactEmail", e.target.value)} maxLength={254} placeholder="careerclub@stec.ac.bd" />
+     <TextField label="Contact Email" type="email" value={content.contactEmail} onChange={(e) => update("contactEmail", e.target.value)} maxLength={254} placeholder="Type the official club email" />
      <TextField label="Contact Phone" value={content.contactPhone} onChange={(e) => update("contactPhone", e.target.value)} maxLength={40} placeholder="+8801XXXXXXXXX" />
     </div>
-    <TextField label="Contact Address" value={content.contactAddress} onChange={(e) => update("contactAddress", e.target.value)} maxLength={300} placeholder="Sylhet Textile Engineering College, Sylhet" />
-    <TextAreaField label="Footer Tagline" rows={2} value={content.footerTagline} onChange={(e) => update("footerTagline", e.target.value)} maxLength={400} placeholder="Building confident textile professionals together." />
+    <TextField label="Contact Address" value={content.contactAddress} onChange={(e) => update("contactAddress", e.target.value)} maxLength={300} placeholder="Sylhet Textile Engineering College, South Surma, Sylhet" />
+    <TextAreaField label="Footer Tagline" rows={2} value={content.footerTagline} onChange={(e) => update("footerTagline", e.target.value)} maxLength={400} placeholder="Learn. Explore. Connect. Grow." />
     <div className="grid gap-4 border-t border-hairline pt-5 sm:grid-cols-2">
      <TextField label="Facebook Link" value={content.socials.facebook} onChange={(e) => update("socials", { ...content.socials, facebook: e.target.value })} maxLength={600} placeholder="https://facebook.com/yourclub" />
      <TextField label="LinkedIn Link" value={content.socials.linkedin} onChange={(e) => update("socials", { ...content.socials, linkedin: e.target.value })} maxLength={600} placeholder="https://linkedin.com/company/yourclub" />
@@ -515,8 +515,8 @@ export function SiteContentSectionFields({
 
    {section === "about" ? (
    <SectionCard
-    title="Club Identity & Founding Date"
-    description="Details that help people identify the club and its STEC / BUTEX affiliation. Donation settings now live in the Donations section of the admin menu."
+    title="Club Identity & Club Founding Date"
+    description="Details that help people identify Career Club STEC (CCS), its 5 March 2026 founding date, and its affiliation with Sylhet Textile Engineering College (Est. 2025) and BUTEX. Donation settings now live in the Donations section of the admin menu."
    >
     <TextAreaField
      label="Club Identity Note"
@@ -524,15 +524,15 @@ export function SiteContentSectionFields({
      value={content.disambiguationLine}
      onChange={(e) => update("disambiguationLine", e.target.value)}
      maxLength={500}
-     placeholder="Sylhet Textile Engineering College (STEC) — a founding chapter affiliated with BUTEX."
-     hint="Shown in the footer and near the club name to explain the STEC / BUTEX affiliation."
+     placeholder="Career Club STEC (CCS) · Sylhet Textile Engineering College, South Surma, Sylhet."
+     hint="Shown near the club identity to distinguish the club from Sylhet Textile Engineering College (Est. 2025) and note the BUTEX affiliation."
     />
     <TextField
-     label="Founding Date"
+     label="Club Founding Date"
      type="date"
      value={content.foundingDate}
      onChange={(e) => update("foundingDate", e.target.value)}
-     hint="Leave blank if the date is not confirmed yet."
+     hint="Club founding date: 5 March 2026. Leave blank to use 5 March 2026."
     />
    </SectionCard>
    ) : null}

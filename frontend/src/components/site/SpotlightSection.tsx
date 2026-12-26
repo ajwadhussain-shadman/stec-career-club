@@ -6,7 +6,11 @@ import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { PAGE_CONTAINER } from "@/config/site";
 import { cn } from "@/lib/cn";
-import { formatFoundingDate } from "@/lib/founding";
+import {
+  CLUB_IDENTITY_LINE,
+  COLLEGE_ESTABLISHED_YEAR,
+  formatFoundingDate,
+} from "@/lib/founding";
 import { formatDhakaDate, formatDhakaRange } from "@/lib/dhakaTime";
 import {
  AssemblePlate,
@@ -53,7 +57,8 @@ function SpotlightStats({
  identityNote?: string;
 }) {
  const stats = [
-  { label: "Established", value: formatFoundingDate(foundingDate) },
+  { label: "Club Founded", value: formatFoundingDate(foundingDate) },
+  { label: "College Established", value: COLLEGE_ESTABLISHED_YEAR },
   { label: "Departments", value: "04" },
   { label: "Affiliation", value: "BUTEX" },
  ];
@@ -67,7 +72,7 @@ function SpotlightStats({
      : "sm:grid-cols-1";
  const note =
   (identityNote ?? "").trim() ||
-  "Sylhet Textile Engineering College — a founding chapter built for the students of today.";
+  CLUB_IDENTITY_LINE;
 
  return (
   <div className="w-full bg-[#FAF9F6]">
@@ -136,8 +141,8 @@ function SpotlightStats({
 
 /**
  * Crisp white editorial spotlight for the Admin's highlighted event
- * (isFeaturedOnHome) or nearest upcoming event server-side. Falls back to a
- * founding chapter band with the club's focus pillars when no event is picked.
+ * (isFeaturedOnHome) or nearest upcoming event server-side. Falls back to an
+ * active club spotlight with the club's focus pillars when no event is picked.
  * "By the numbers" follows on the full-width #FAF9F6 band below.
  */
 export function SpotlightSection({
@@ -197,17 +202,32 @@ export function SpotlightSection({
         className="min-w-0 lg:col-span-7"
        >
         <p className="text-[13px] text-[#5B6472]">
-         Founding Chapter · Est. {foundingLabel}
+         Career Club STEC (CCS) · Club Founded {foundingLabel}
         </p>
         <h2 className="mt-3 text-balance font-display text-[clamp(1.65rem,2.8vw,2.35rem)] font-semibold leading-[1.08] tracking-[-0.025em] text-[#14294B]">
-         The first chapter is open. Help us build it.
+         Connecting Students with Opportunities, Knowledge &amp; Careers.
         </h2>
-        <p className="mt-3.5 max-w-[46ch] text-[14.5px] leading-[1.6] text-[#4B5563]">
-         Join the founding team, or send us a workshop, factory visit, or career
-         clinic idea for the upcoming semester.
+        <p className="mt-3.5 max-w-[54ch] text-[14.5px] leading-[1.6] text-[#4B5563]">
+         Founded on {foundingLabel} at Sylhet Textile Engineering College,
+         South Surma, Sylhet, Career Club STEC (CCS) is an active student-led
+         club. We have already hosted seminars, workshops, and inter-college
+         collaborations, and welcomed the STEC 2nd batch at Orientation &amp;
+         Fresher Reception 2026.
         </p>
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
+         <Link
+          href="/events"
+          className="group inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-[#D5D1C8] bg-[#FAF9F6] px-4 text-[13.5px] font-medium text-[#14294B] transition-colors hover:bg-[#F1F0EC] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14294B]"
+         >
+          Explore Events
+          <span
+           aria-hidden
+           className="transition-transform duration-200 group-hover:translate-x-0.5"
+          >
+           →
+          </span>
+         </Link>
          <Link
           href="/join"
           className="group inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-[#14294B] px-4 text-[13.5px] font-medium text-white transition-colors hover:bg-[#0F213D] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14294B]"
