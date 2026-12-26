@@ -13,6 +13,7 @@ import {
   type HomepageSectionKey,
   type SiteContentMoveKey,
 } from "./SiteContentPanel";
+import { BrandingPanel } from "./BrandingPanel";
 import { EventsPanel } from "./EventsPanel";
 import { MediaPanel } from "./MediaPanel";
 import {
@@ -38,7 +39,14 @@ type ListSectionKey =
   | "messages"
   | "photos";
 
-type SectionKey = HomepageSectionKey | ListSectionKey;
+type SectionKey = HomepageSectionKey | ListSectionKey | "branding";
+
+const BRANDING_SECTION: SectionDef = {
+  key: "branding",
+  label: "Logos & Branding",
+  description:
+    "Upload and manage the Navbar and Footer logos separately, with independent alt text and white-tile previews.",
+};
 
 interface SectionDef {
   key: SectionKey;
@@ -159,11 +167,12 @@ const LIST_SECTIONS: SectionDef[] = [
 ];
 
 const SECTION_GROUPS = [
+  { id: "branding" as const, heading: "Branding", items: [BRANDING_SECTION] },
   { id: "homepage" as const, heading: "Homepage Sections", items: HOMEPAGE_SECTIONS },
   { id: "lists" as const, heading: "Lists & Messages", items: LIST_SECTIONS },
 ];
 
-const ALL_SECTIONS = [...HOMEPAGE_SECTIONS, ...LIST_SECTIONS];
+const ALL_SECTIONS = [BRANDING_SECTION, ...HOMEPAGE_SECTIONS, ...LIST_SECTIONS];
 const AUTO_SAVE_NOTE =
   "Photos and list changes save automatically when you upload or press Save inside the item.";
 
@@ -517,6 +526,7 @@ export function AdminContentClient() {
           <>
             {renderSectionHeader()}
             <div className="pt-5">
+              {activeSection === "branding" ? <BrandingPanel /> : null}
               {activeSection === "events" ? <EventsPanel /> : null}
               {activeSection === "leadership" ? <LeadershipPanel /> : null}
               {activeSection === "blog" ? <BlogNoticesPanel /> : null}

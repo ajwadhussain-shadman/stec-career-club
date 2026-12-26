@@ -1,13 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import {
   APP_NAME,
   FOOTER_LINKS,
   PAGE_CONTAINER,
-  SITE_LOGO_ALT,
-  SITE_LOGO_SRC,
 } from "@/config/site";
 import {
   COLLEGE_IDENTITY_LINE,
@@ -15,6 +12,8 @@ import {
 } from "@/lib/founding";
 import { cn } from "@/lib/cn";
 import { useNow } from "@/lib/useNow";
+import { useBranding } from "@/components/BrandingProvider";
+import { Logo } from "./Logo";
 import type { SiteContent } from "@/types/cms";
 
 const SOCIAL_LABEL: Record<
@@ -117,6 +116,7 @@ export function Footer({ settings }: { settings: SiteContent | null }) {
   // Year resolves after mount so prerendering never freezes a build-time date.
   const now = useNow(3_600_000);
   const year = now === null ? null : new Date(now).getFullYear();
+  const { branding } = useBranding();
   const tagline = settings?.footerTagline?.trim() ?? "";
   const foundingLabel = formatFoundingDate(settings?.foundingDate);
 
@@ -159,14 +159,20 @@ export function Footer({ settings }: { settings: SiteContent | null }) {
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-12 lg:gap-10">
           <div className="min-w-0 sm:col-span-2 lg:col-span-5">
             <div className="flex items-center gap-3">
-              <Image
-                src={SITE_LOGO_SRC}
-                alt={SITE_LOGO_ALT}
-                width={36}
-                height={36}
-                unoptimized
-                className="h-9 w-9 shrink-0 rounded-md bg-white p-1 object-contain"
-              />
+              <span
+                className={cn(
+                  "inline-flex shrink-0 items-center justify-center",
+                  branding.footerLogoShowWhiteTile
+                    ? "max-h-12 max-w-[196px] rounded-md bg-white p-1"
+                    : "max-h-10 max-w-[180px]",
+                )}
+              >
+                <Logo
+                  slot="footer"
+                  size={36}
+                  className="h-9 max-h-10 w-auto max-w-[180px] object-contain"
+                />
+              </span>
               <div className="min-w-0">
                 <p className="text-[15px] font-semibold leading-tight text-white">
                   Career Club STEC (CCS)

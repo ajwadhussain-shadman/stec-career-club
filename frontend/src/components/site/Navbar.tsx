@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { APP_NAME, DRAWER_NAV_GROUPS, NAV_LINKS } from "@/config/site";
+import { APP_NAME, DRAWER_NAV_GROUPS, NAV_LINKS, PAGE_CONTAINER } from "@/config/site";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/cn";
 import { NotificationBell } from "@/components/NotificationBell";
+import { useBranding } from "@/components/BrandingProvider";
 import { AuthButton } from "./AuthButton";
 import { Logo } from "./Logo";
 
@@ -44,6 +45,7 @@ export function Navbar() {
  const [drawerError, setDrawerError] = useState<string | null>(null);
  const [activeHomeSection, setActiveHomeSection] =
   useState<ActiveHomeSection>("home");
+ const { branding } = useBranding();
  const { data: session, isPending } = authClient.useSession();
 
  const user = session?.user as
@@ -67,7 +69,7 @@ export function Navbar() {
      : { href: "/join", label: "Check Sign-Up" };
 
  const primaryClass =
-  "inline-flex items-center justify-center whitespace-nowrap rounded-lg bg-navy px-3.5 py-2.5 text-[13px] font-semibold text-canvas transition-colors hover:bg-navy-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy";
+  "inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-navy px-3.5 py-2 text-[13px] font-semibold text-canvas transition-colors hover:bg-navy-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy";
 
  useEffect(() => {
   if (pathname !== "/") return;
@@ -264,7 +266,7 @@ export function Navbar() {
  return (
   <>
    <header className="sticky top-0 z-40 border-b border-hairline bg-canvas-alt/90 backdrop-blur-xl">
-    <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:h-[68px] lg:px-8">
+    <div className={cn(PAGE_CONTAINER, "flex h-16 items-center justify-between gap-3")}>
      <div className="flex min-w-0 items-center gap-2 sm:gap-3">
       <button
        type="button"
@@ -275,7 +277,7 @@ export function Navbar() {
        aria-label="Open menu"
        aria-expanded={open}
        aria-controls="site-drawer"
-       className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-hairline bg-canvas text-ink transition-colors hover:border-navy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+       className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-hairline bg-canvas text-ink transition-colors hover:border-navy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
       >
        <svg
         aria-hidden
@@ -291,13 +293,19 @@ export function Navbar() {
 
       <Link
        href="/"
-       className="flex min-w-0 items-center gap-2 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy sm:gap-2.5"
+       className="flex min-w-0 items-center gap-2 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy"
        aria-label={`${APP_NAME} home`}
       >
-       <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white p-1 ring-1 ring-hairline sm:h-10 sm:w-10">
-        <Logo size={36} className="h-full w-full object-contain" />
+       <span
+        className={cn(
+         "inline-flex h-9 max-w-[120px] shrink-0 items-center justify-center sm:max-w-[160px]",
+         branding.navbarLogoShowWhiteTile &&
+          "rounded-lg bg-white p-1 ring-1 ring-hairline",
+        )}
+       >
+        <Logo size={36} className="h-full w-auto max-w-full object-contain" />
        </span>
-       <span className="truncate font-display text-[15px] font-semibold tracking-[-0.025em] text-ink sm:text-[17px]">
+       <span className="truncate font-display text-[15px] font-semibold tracking-[-0.025em] text-ink sm:text-[16px]">
         Career Club STEC
        </span>
       </Link>
@@ -305,7 +313,7 @@ export function Navbar() {
 
      <nav
       aria-label="Primary"
-      className="hidden h-full shrink-0 items-center gap-6 whitespace-nowrap lg:flex xl:gap-8"
+      className="hidden h-full shrink-0 items-center gap-5 whitespace-nowrap lg:flex xl:gap-6"
      >
       {NAV_LINKS.map((link) => {
        const state = desktopLinkState(link.href);
@@ -315,7 +323,7 @@ export function Navbar() {
          href={link.href}
          aria-current={state.ariaCurrent}
          className={cn(
-          "relative flex h-full items-center text-[13px] transition-colors duration-150 after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:content-[''] after:transition-colors after:duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy",
+          "relative flex h-full items-center text-[13.5px] transition-colors duration-150 after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:content-[''] after:transition-colors after:duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy",
           state.active
            ? "font-semibold text-[#14294B] after:bg-[#14294B]"
            : "font-medium text-[#4B5563] after:bg-transparent hover:text-[#14294B]",
@@ -332,7 +340,7 @@ export function Navbar() {
        {isPending ? (
         <span
          aria-hidden
-         className="inline-block h-10 w-28 animate-pulse rounded-lg bg-surface"
+         className="inline-block h-9 w-24 animate-pulse rounded-lg bg-surface"
         />
        ) : (
         <Link href={primary.href} className={primaryClass}>
@@ -367,8 +375,14 @@ export function Navbar() {
         onClick={() => setOpen(false)}
         className="flex min-w-0 items-center gap-2.5 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
        >
-        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white p-1 ring-1 ring-hairline">
-         <Logo size={32} className="h-full w-full object-contain" />
+        <span
+         className={cn(
+          "inline-flex h-9 max-w-[120px] shrink-0 items-center justify-center sm:max-w-[160px]",
+          branding.navbarLogoShowWhiteTile &&
+           "rounded-lg bg-white p-1 ring-1 ring-hairline",
+         )}
+        >
+         <Logo size={36} className="h-full w-auto max-w-full object-contain" />
         </span>
         <span className="truncate font-display text-[15px] font-semibold tracking-[-0.02em] text-ink">
          Career Club STEC

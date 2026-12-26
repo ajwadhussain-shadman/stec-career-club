@@ -9,6 +9,7 @@ import { toNodeHandler } from "better-auth/node";
 import { trustedOrigins } from "./config/env.js";
 import { auth, isAuthConfigured } from "./lib/auth.js";
 import { ApiError } from "./lib/http.js";
+import { connectDatabase, isDatabaseConnected } from "./lib/mongo.js";
 import { healthRouter } from "./routes/health.routes.js";
 import { meRouter } from "./routes/me.routes.js";
 import { notificationsRouter } from "./routes/notifications.routes.js";
@@ -16,6 +17,7 @@ import { publicRouter } from "./routes/public.routes.js";
 import { portalRouter } from "./routes/portal.routes.js";
 import { crRouter } from "./routes/cr.routes.js";
 import { adminAnnouncementsRouter, adminBlogRouter, adminLeadershipRouter, adminPartnersRouter } from "./routes/adminContent.routes.js";
+import { adminBrandingRouter } from "./routes/adminBranding.routes.js";
 import { adminContactRouter } from "./routes/adminContact.routes.js";
 import { adminCohortsRouter } from "./routes/adminCohorts.routes.js";
 import { adminEventsRouter } from "./routes/adminEvents.routes.js";
@@ -28,7 +30,7 @@ import { adminRoutinesRouter } from "./routes/adminRoutines.routes.js";
 import { adminTopResultsRouter } from "./routes/adminTopResults.routes.js";
 import { adminUsersRouter } from "./routes/adminUsers.routes.js";
 
-export function createApp() {
+function buildApp() {
   const app = express();
   app.disable("x-powered-by");
 
@@ -47,6 +49,21 @@ export function createApp() {
       methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     }),
   );
+
+  // On serverless platforms (e.g. Vercel) a fresh instance can receive requests
+  // without running index.ts's startup path. Await the cached MongoDB
+  // connection promise before any handler (including Better Auth) touches the
+  // database. Failures fall through so requireDatabase can return a clear 503.
+  app.use(async (_req, _res, next) => {
+    if (!isDatabaseConnected()) {
+      try {
+        await connectDatabase();
+      } catch {
+        // Route-level requireDatabase guards return a clear 503 response.
+      }
+    }
+    next();
+  });
 
   // Installed Express is v5, which uses path-to-regexp v8 wildcard syntax
   // (`*splat`). For Express v4 this route would be "/api/auth/*".
@@ -107,6 +124,7 @@ export function createApp() {
   app.use("/api/admin/blog", adminBlogRouter);
   app.use("/api/admin/announcements", adminAnnouncementsRouter);
   app.use("/api/admin/partners", adminPartnersRouter);
+  app.use("/api/admin/branding", adminBrandingRouter);
   app.use("/api/admin/media", adminMediaRouter);
   app.use("/api/admin/events", adminEventsRouter);
   app.use("/api/admin/routines", adminRoutinesRouter);
@@ -201,3 +219,7 @@ export function createApp() {
 
   return app;
 }
+
+const app = buildApp();
+
+export default app;

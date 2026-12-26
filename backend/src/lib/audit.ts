@@ -38,6 +38,9 @@ export async function writeAuditLog(input: AuditInput): Promise<void> {
 /** Simple, widely-used action names for the audit trail. */
 export const AUDIT = {
   CONTENT_UPDATED: "SITE_CONTENT_UPDATED",
+  BRANDING_LOGO_UPDATED: "BRANDING_LOGO_UPDATED",
+  BRANDING_SETTINGS_UPDATED: "BRANDING_SETTINGS_UPDATED",
+  BRANDING_LOGO_RESET: "BRANDING_LOGO_RESET",
   MEDIA_UPLOADED: "MEDIA_UPLOADED",
   MEDIA_UPDATED: "MEDIA_UPDATED",
   MEDIA_REPLACED: "MEDIA_REPLACED",

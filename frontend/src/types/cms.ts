@@ -46,6 +46,16 @@ export interface Socials {
  whatsapp: string;
 }
 
+export interface SiteBranding {
+ navbarLogoUrl: string | null;
+ navbarLogoAlt: string;
+ navbarLogoShowWhiteTile: boolean;
+ footerLogoUrl: string | null;
+ footerLogoAlt: string;
+ footerLogoShowWhiteTile: boolean;
+ updatedAt: string | null;
+}
+
 export interface SiteContent {
  heroEyebrow: string;
  heroHeadline: string;
@@ -86,6 +96,7 @@ export interface SiteContent {
  disambiguationLine: string;
  foundingDate: string;
  foundingDateLabel?: string;
+ branding?: SiteBranding;
  updatedAt?: string | null;
 }
 

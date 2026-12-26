@@ -1,10 +1,12 @@
 import Image from "next/image";
-import { SITE_LOGO_SRC } from "@/config/site";
+import { SITE_LOGO_ALT, SITE_LOGO_SRC } from "@/config/site";
 import {
   CLUB_FOUNDING_DATE_LABEL,
   CLUB_FULL_NAME,
 } from "@/lib/founding";
+import { DEFAULT_LOGO_ALT } from "@/lib/branding";
 import { cn } from "@/lib/cn";
+import { Logo } from "./site/Logo";
 
 export type DepartmentBadgeKey = "yarn" | "fabric" | "wet-process" | "apparel";
 
@@ -297,9 +299,13 @@ export function PlainWeaveMark({
 /** Woven garment-hem label for the club identity. */
 export function WovenClubBadge({
   clubFoundedLabel = `Club Founded ${CLUB_FOUNDING_DATE_LABEL}`,
+  logoUrl = SITE_LOGO_SRC,
+  logoAlt = DEFAULT_LOGO_ALT,
   className,
 }: {
   clubFoundedLabel?: string;
+  logoUrl?: string | null;
+  logoAlt?: string;
   className?: string;
 }) {
   return (
@@ -313,13 +319,10 @@ export function WovenClubBadge({
         aria-hidden
         className="pointer-events-none absolute inset-[3px] rounded-md border border-dashed border-[#14294B]/15"
       />
-      <Image
-        src={SITE_LOGO_SRC}
-        alt=""
-        width={20}
-        height={20}
-        unoptimized
-        aria-hidden="true"
+      <Logo
+        src={logoUrl}
+        alt={logoAlt || SITE_LOGO_ALT}
+        size={20}
         className="relative h-5 w-5 shrink-0 object-contain"
       />
       <span className="relative text-[12px] font-semibold leading-none text-[#14294B]">

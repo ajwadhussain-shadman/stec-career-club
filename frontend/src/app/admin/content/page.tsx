@@ -21,8 +21,9 @@ export default function AdminContentPage() {
         </h1>
         <p className="mt-1 max-w-[75ch] text-[13px] leading-6 text-ink-secondary">
           Change everything visitors see on the club website: homepage text and
-          photos, events, club leaders, news, notices, partners and messages
-          from visitors. Pick one section below to open just that part.
+          photos, Navbar and Footer logos, club leaders, news, notices, partners
+          and messages from visitors. Pick one section below to open just that
+          part.
         </p>
       </div>
 

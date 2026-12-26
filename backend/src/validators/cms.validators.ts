@@ -176,6 +176,23 @@ export const siteContentUpdateSchema = z
   });
 
 /* -------------------------------------------------------------------------- */
+/*                           Branding (logos & alt)                          */
+/* -------------------------------------------------------------------------- */
+
+export const brandingSlotSchema = z.enum(["navbar", "footer"]);
+
+export const brandingSettingsUpdateSchema = z
+  .strictObject({
+    navbarLogoAlt: z.string().trim().min(1).max(300).optional(),
+    navbarLogoShowWhiteTile: z.boolean().optional(),
+    footerLogoAlt: z.string().trim().min(1).max(300).optional(),
+    footerLogoShowWhiteTile: z.boolean().optional(),
+  })
+  .refine((value) => Object.keys(value).length > 0, {
+    message: "Provide at least one branding setting to update.",
+  });
+
+/* -------------------------------------------------------------------------- */
 /*                                Media assets                                */
 /* -------------------------------------------------------------------------- */
 

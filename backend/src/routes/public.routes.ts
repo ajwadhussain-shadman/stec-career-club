@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, type Request, type Response } from "express";
 import { Types } from "mongoose";
 import { fromNodeHeaders } from "better-auth/node";
 import { auth, isAuthConfigured } from "../lib/auth.js";
@@ -68,14 +68,18 @@ publicRouter.get("/home", async (_req, res) => {
   res.status(200).json(data);
 });
 
-/** Public site settings / singleton SiteContent. */
-publicRouter.get("/settings", async (_req, res) => {
+async function sendPublicSiteContent(_req: Request, res: Response) {
+  res.set("Cache-Control", "no-store");
   res.status(200).json(serializeSiteContent(await getSiteContent()));
-});
+}
 
-publicRouter.get("/site-content", async (_req, res) => {
-  res.status(200).json(serializeSiteContent(await getSiteContent()));
-});
+/** Public site bootstrap payload including the public branding object. */
+publicRouter.get("/site", sendPublicSiteContent);
+
+/** Public site settings / singleton SiteContent. */
+publicRouter.get("/settings", sendPublicSiteContent);
+
+publicRouter.get("/site-content", sendPublicSiteContent);
 
 /** Active media only; optional ?section=banner|campus|gallery. */
 publicRouter.get("/media", async (req, res) => {

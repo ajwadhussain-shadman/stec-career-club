@@ -2,6 +2,10 @@ import type { ApiErrorPayload } from "@/types/api";
 
 /** Plain-English messages shown in the admin panel for common API errors. */
 const SIMPLE_ERROR_MESSAGES: Record<string, string> = {
+ BRANDING_LOGO_TOO_LARGE: "Logo must be 5 MB or smaller.",
+ INVALID_LOGO_SLOT: "That logo slot isn't valid. Refresh the page and try again.",
+ UNSUPPORTED_LOGO_TYPE: "Use a PNG, JPG, JPEG, or WebP logo image.",
+ BRANDING_UPDATE_FAILED: "The logo changes couldn't be saved. Please try again.",
  CLOUDINARY_NOT_CONFIGURED:
   "Photo uploads aren't connected yet. Ask the developer to add the Cloudinary keys to backend/.env.",
  CLOUDINARY_UPLOAD_FAILED:

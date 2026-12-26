@@ -216,6 +216,21 @@ function textOrDefault(
   return trimmed !== "" ? (value as string) : fallback;
 }
 
+const DEFAULT_LOGO_ALT = "Career Club STEC logo";
+
+/** Public branding shape. Never exposes Cloudinary public IDs. */
+export function serializeBranding(doc: SiteContentShape | null | undefined) {
+  return {
+    navbarLogoUrl: doc?.navbarLogoUrl?.trim() || null,
+    navbarLogoAlt: textOrDefault(doc?.navbarLogoAlt, DEFAULT_LOGO_ALT),
+    navbarLogoShowWhiteTile: doc?.navbarLogoShowWhiteTile === true,
+    footerLogoUrl: doc?.footerLogoUrl?.trim() || null,
+    footerLogoAlt: textOrDefault(doc?.footerLogoAlt, DEFAULT_LOGO_ALT),
+    footerLogoShowWhiteTile: doc?.footerLogoShowWhiteTile !== false,
+    updatedAt: toIso(doc?.brandingUpdatedAt),
+  };
+}
+
 /** Public + admin shape of the singleton SiteContent document (never null). */
 export function serializeSiteContent(doc: SiteContentShape | null | undefined) {
   const defaulted = (key: DefaultSiteCopyKey): string =>
@@ -304,6 +319,7 @@ export function serializeSiteContent(doc: SiteContentShape | null | undefined) {
     disambiguationLine: defaulted("disambiguationLine"),
     foundingDate,
     foundingDateLabel: formatFoundingDateLabel(foundingDate),
+    branding: serializeBranding(doc),
     updatedAt: toIso(doc?.updatedAt),
   };
 }

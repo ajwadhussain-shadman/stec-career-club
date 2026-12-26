@@ -79,6 +79,15 @@ export interface SiteContentShape {
   footerTagline: string;
   disambiguationLine: string;
   foundingDate: string;
+  navbarLogoUrl: string | null;
+  navbarLogoPublicId: string | null;
+  navbarLogoAlt: string;
+  navbarLogoShowWhiteTile: boolean;
+  footerLogoUrl: string | null;
+  footerLogoPublicId: string | null;
+  footerLogoAlt: string;
+  footerLogoShowWhiteTile: boolean;
+  brandingUpdatedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -194,7 +203,18 @@ const siteContentSchema = new Schema<SiteContentShape>(
     // STEC / BUTEX disambiguation. Membership is automatic for approved
     // students; donation settings live in the separate DonationConfig model.
     disambiguationLine: { type: String, default: "" },
-    foundingDate: { type: String, default: "" },
+    foundingDate: { type: String, default: "2026-03-05" },
+
+    // Separate Navbar and Footer logos. Null URLs fall back to the static crest.
+    navbarLogoUrl: { type: String, default: null },
+    navbarLogoPublicId: { type: String, default: null },
+    navbarLogoAlt: { type: String, default: "Career Club STEC logo" },
+    navbarLogoShowWhiteTile: { type: Boolean, default: false },
+    footerLogoUrl: { type: String, default: null },
+    footerLogoPublicId: { type: String, default: null },
+    footerLogoAlt: { type: String, default: "Career Club STEC logo" },
+    footerLogoShowWhiteTile: { type: Boolean, default: true },
+    brandingUpdatedAt: { type: Date, default: null },
   },
   {
     timestamps: true,

@@ -11,6 +11,9 @@ import { ApiError } from "./http.js";
 /** Cloudinary Free plan allows up to 10 MB per image. */
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 
+/** Branding logos are intentionally capped at 5 MB. */
+export const MAX_BRANDING_LOGO_BYTES = 5 * 1024 * 1024;
+
 /** Hero video banners are uploaded directly from the browser; keep videos under 30 MB. */
 export const MAX_VIDEO_BYTES = 30 * 1024 * 1024;
 
@@ -46,7 +49,8 @@ export type CloudinarySubfolder =
   | "partners"
   | "gallery"
   | "results"
-  | "routines";
+  | "routines"
+  | "branding";
 
 export type ImageVariant = "banner" | "card" | "portrait" | "thumb";
 
@@ -212,6 +216,57 @@ export function assertValidImageFile(file: UploadedImageInput): void {
 /*                              Upload / delete                               */
 /* -------------------------------------------------------------------------- */
 
+const BRANDING_LOGO_KINDS_BY_EXTENSION: Record<string, DetectedImageKind> = {
+  ".jpg": "jpeg",
+  ".jpeg": "jpeg",
+  ".png": "png",
+  ".webp": "webp",
+};
+const BRANDING_LOGO_MIME_TYPES = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+]);
+
+/** Strict Navbar/Footer logo validation: PNG, JPEG, WebP only, max 5 MB. Rejects SVG. */
+export function assertValidBrandingLogoFile(file: UploadedImageInput): void {
+  const ext = extname(file.originalname || "").toLowerCase();
+  const expectedKind = BRANDING_LOGO_KINDS_BY_EXTENSION[ext];
+  if (!expectedKind) {
+    throw new ApiError(
+      400,
+      "UNSUPPORTED_LOGO_TYPE",
+      "Unsupported logo format. Use PNG, JPG, JPEG, or WebP.",
+    );
+  }
+  if (!file.buffer || file.buffer.length === 0) {
+    throw new ApiError(400, "EMPTY_IMAGE", "The uploaded logo file is empty.");
+  }
+  if (file.buffer.length > MAX_BRANDING_LOGO_BYTES) {
+    throw new ApiError(
+      413,
+      "BRANDING_LOGO_TOO_LARGE",
+      "Logo must be 5 MB or smaller.",
+    );
+  }
+  const declaredMime = (file.mimetype || "").toLowerCase();
+  if (!BRANDING_LOGO_MIME_TYPES.has(declaredMime)) {
+    throw new ApiError(
+      400,
+      "UNSUPPORTED_LOGO_TYPE",
+      "Unsupported logo content type. Use PNG, JPEG, or WebP.",
+    );
+  }
+  const detected = detectImageKind(file.buffer);
+  if (!detected || detected !== expectedKind) {
+    throw new ApiError(
+      400,
+      "INVALID_IMAGE_FILE",
+      `The file "${file.originalname}" is not a valid ${expectedKind.toUpperCase()} logo image.`,
+    );
+  }
+}
+
 function uploadBufferToCloudinary(
   buffer: Buffer,
   subfolder: CloudinarySubfolder,
@@ -259,6 +314,15 @@ export async function uploadImage(
   ensureCloudinaryConfigured();
   assertValidImageFile(file);
   return uploadBufferToCloudinary(file.buffer, subfolder);
+}
+
+/** Uploads a validated PNG/JPEG/WebP logo into CLOUDINARY_FOLDER/branding. */
+export async function uploadBrandingLogo(
+  file: UploadedImageInput,
+): Promise<StoredImage> {
+  ensureCloudinaryConfigured();
+  assertValidBrandingLogoFile(file);
+  return uploadBufferToCloudinary(file.buffer, "branding");
 }
 
 export interface DirectUploadSignature {
