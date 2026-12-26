@@ -292,3 +292,654 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Suit Assemble motion system (GPU-composited transform/opacity/clip-path)
+   -------------------------------------------------------------------------- */
+
+@keyframes ccs-plate-left {
+  from {
+    opacity: 0;
+    transform: translate3d(-28px, 0, 0) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ccs-plate-right {
+  from {
+    opacity: 0;
+    transform: translate3d(28px, 0, 0) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ccs-plate-top {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -24px, 0) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ccs-plate-bottom {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ccs-plate-center {
+  from {
+    opacity: 0;
+    transform: scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ccs-plate-clip-left {
+  from {
+    opacity: 0;
+    transform: translate3d(-24px, 0, 0) scale(0.975);
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.ccs-assemble-plate {
+  --ccs-delay: 0ms;
+  opacity: 0;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+.ccs-assemble-left {
+  transform: translate3d(-28px, 0, 0) scale(0.975);
+}
+
+.ccs-assemble-right {
+  transform: translate3d(28px, 0, 0) scale(0.975);
+}
+
+.ccs-assemble-top {
+  transform: translate3d(0, -24px, 0) scale(0.975);
+}
+
+.ccs-assemble-bottom {
+  transform: translate3d(0, 24px, 0) scale(0.975);
+}
+
+.ccs-assemble-center {
+  transform: scale(0.975);
+}
+
+.ccs-assemble-plate[data-assemble-ready="true"][data-assemble-motion="on"] {
+  animation-duration: 520ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-delay: var(--ccs-delay);
+  animation-fill-mode: both;
+}
+
+.ccs-assemble-plate[data-assemble-ready="true"][data-assemble-motion="on"].ccs-assemble-left {
+  animation-name: ccs-plate-left;
+}
+
+.ccs-assemble-plate[data-assemble-ready="true"][data-assemble-motion="on"].ccs-assemble-right {
+  animation-name: ccs-plate-right;
+}
+
+.ccs-assemble-plate[data-assemble-ready="true"][data-assemble-motion="on"].ccs-assemble-top {
+  animation-name: ccs-plate-top;
+}
+
+.ccs-assemble-plate[data-assemble-ready="true"][data-assemble-motion="on"].ccs-assemble-bottom {
+  animation-name: ccs-plate-bottom;
+}
+
+.ccs-assemble-plate[data-assemble-ready="true"][data-assemble-motion="on"].ccs-assemble-center {
+  animation-name: ccs-plate-center;
+}
+
+.ccs-assemble-plate[data-assemble-ready="true"][data-assemble-motion="on"].ccs-assemble-clip-left {
+  animation-name: ccs-plate-clip-left;
+}
+
+/* Bracket corner lock reticles */
+@keyframes ccs-bracket-lock {
+  0% {
+    opacity: 0;
+    transform: translate3d(var(--bx, 0), var(--by, 0), 0) scale(1.08);
+  }
+  55% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0.55;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.ccs-assemble-bracket {
+  position: absolute;
+  z-index: 3;
+  width: 8px;
+  height: 8px;
+  pointer-events: none;
+  opacity: 0;
+  border-style: solid;
+  border-width: 0;
+  border-color: var(--ccs-bracket-color, rgba(20, 41, 75, 0.62));
+  transform: translate3d(var(--bx, 0), var(--by, 0), 0);
+  will-change: transform, opacity;
+}
+
+.ccs-bracket-tl {
+  top: -6px;
+  left: -6px;
+  border-top-width: 1px;
+  border-left-width: 1px;
+  --bx: -8px;
+  --by: -8px;
+}
+
+.ccs-bracket-tr {
+  top: -6px;
+  right: -6px;
+  border-top-width: 1px;
+  border-right-width: 1px;
+  --bx: 8px;
+  --by: -8px;
+}
+
+.ccs-bracket-bl {
+  bottom: -6px;
+  left: -6px;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+  --bx: -8px;
+  --by: 8px;
+}
+
+.ccs-bracket-br {
+  bottom: -6px;
+  right: -6px;
+  border-bottom-width: 1px;
+  border-right-width: 1px;
+  --bx: 8px;
+  --by: 8px;
+}
+
+.ccs-bracket-navy {
+  --ccs-bracket-color: rgba(20, 41, 75, 0.62);
+}
+
+.ccs-bracket-slate {
+  --ccs-bracket-color: rgba(203, 213, 225, 0.52);
+}
+
+.ccs-bracket-amber {
+  --ccs-bracket-color: rgba(234, 179, 84, 0.88);
+}
+
+.ccs-bracket-teal {
+  --ccs-bracket-color: rgba(45, 212, 191, 0.82);
+}
+
+.ccs-bracket-light {
+  --ccs-bracket-color: rgba(255, 255, 255, 0.42);
+}
+
+.ccs-assemble-plate[data-assemble-ready="true"][data-assemble-motion="on"]
+  .ccs-assemble-bracket {
+  animation: ccs-bracket-lock 560ms cubic-bezier(0.22, 1, 0.36, 1)
+    calc(var(--ccs-delay) + 80ms) both;
+}
+
+/* Architectural seams */
+@keyframes ccs-seam-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.ccs-assemble-seam {
+  --ccs-delay: 0ms;
+  display: block;
+  width: 100%;
+  height: 1px;
+  transform: scaleX(0);
+  transform-origin: center;
+  will-change: transform;
+}
+
+.ccs-seam-navy {
+  background-color: rgba(20, 41, 75, 0.36);
+}
+
+.ccs-seam-amber {
+  background-color: rgba(234, 179, 84, 0.85);
+}
+
+.ccs-seam-teal {
+  background-color: rgba(45, 212, 191, 0.75);
+}
+
+.ccs-seam-light {
+  background-color: rgba(255, 255, 255, 0.25);
+}
+
+.ccs-assemble-seam[data-assemble-ready="true"][data-assemble-motion="on"] {
+  animation: ccs-seam-draw 620ms cubic-bezier(0.22, 1, 0.36, 1)
+    var(--ccs-delay) both;
+}
+
+/* One-shot glint sweep */
+@keyframes ccs-sweep-glint {
+  0% {
+    transform: translate3d(-140%, 0, 0);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(340%, 0, 0);
+    opacity: 0;
+  }
+}
+
+.ccs-assemble-sweep {
+  --ccs-delay: 0ms;
+  display: block;
+  width: 100%;
+  height: 2px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ccs-assemble-sweep::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 42%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--ccs-sweep-color, rgba(20, 41, 75, 0.2)),
+    transparent
+  );
+  transform: translate3d(-140%, 0, 0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ccs-sweep-light {
+  --ccs-sweep-color: rgba(20, 41, 75, 0.2);
+}
+
+.ccs-sweep-dark {
+  --ccs-sweep-color: rgba(255, 255, 255, 0.38);
+}
+
+.ccs-assemble-sweep[data-assemble-ready="true"][data-assemble-motion="on"]::before {
+  animation: ccs-sweep-glint 650ms ease-out var(--ccs-delay) 1 both;
+}
+
+/* Six-module SuitChassisStrip rail */
+@keyframes ccs-chassis-left {
+  from {
+    opacity: 0;
+    transform: translate3d(-28px, 0, 0) scale(0.978);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ccs-chassis-right {
+  from {
+    opacity: 0;
+    transform: translate3d(28px, 0, 0) scale(0.978);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ccs-chassis-top {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -20px, 0) scale(0.978);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ccs-chassis-bottom {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0) scale(0.978);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ccs-chassis-seam {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes ccs-chassis-tick-lock {
+  from {
+    transform: translate3d(var(--tick-x, 0), var(--tick-y, 0), 0) scale(0.9);
+  }
+  to {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ccs-chassis-sheen {
+  0% {
+    transform: translate3d(-140%, 0, 0);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(360%, 0, 0);
+    opacity: 0;
+  }
+}
+
+.ccs-chassis-plate {
+  --ccs-delay: 0ms;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition:
+    background-color 280ms ease,
+    border-color 280ms ease;
+}
+
+.ccs-chassis-plate--left {
+  transform: translate3d(-28px, 0, 0) scale(0.978);
+}
+
+.ccs-chassis-plate--right {
+  transform: translate3d(28px, 0, 0) scale(0.978);
+}
+
+.ccs-chassis-plate--top {
+  transform: translate3d(0, -20px, 0) scale(0.978);
+}
+
+.ccs-chassis-plate--bottom {
+  transform: translate3d(0, 20px, 0) scale(0.978);
+}
+
+.ccs-chassis-strip[data-assemble-ready="true"][data-assemble-motion="on"]
+  .ccs-chassis-plate {
+  animation-duration: 520ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-delay: var(--ccs-delay);
+  animation-fill-mode: both;
+}
+
+.ccs-chassis-strip[data-assemble-ready="true"][data-assemble-motion="on"]
+  .ccs-chassis-plate--left {
+  animation-name: ccs-chassis-left;
+}
+
+.ccs-chassis-strip[data-assemble-ready="true"][data-assemble-motion="on"]
+  .ccs-chassis-plate--right {
+  animation-name: ccs-chassis-right;
+}
+
+.ccs-chassis-strip[data-assemble-ready="true"][data-assemble-motion="on"]
+  .ccs-chassis-plate--top {
+  animation-name: ccs-chassis-top;
+}
+
+.ccs-chassis-strip[data-assemble-ready="true"][data-assemble-motion="on"]
+  .ccs-chassis-plate--bottom {
+  animation-name: ccs-chassis-bottom;
+}
+
+.ccs-chassis-top-seam {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  transform: scaleX(0);
+  transform-origin: left;
+  opacity: 0;
+  transition: opacity 260ms ease;
+  transition-delay: calc(var(--ccs-delay) + 220ms);
+  will-change: transform;
+}
+
+.ccs-chassis-strip[data-assemble-ready="true"][data-assemble-motion="on"]
+  .ccs-chassis-top-seam {
+  opacity: 0.45;
+  animation: ccs-chassis-seam 520ms cubic-bezier(0.22, 1, 0.36, 1)
+    var(--ccs-delay) both;
+}
+
+.ccs-chassis-plate:hover .ccs-chassis-top-seam {
+  opacity: 1;
+  transition-delay: 0ms;
+}
+
+.ccs-chassis-sheen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 32%;
+  height: 2px;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.75),
+    transparent
+  );
+  transform: translate3d(-140%, 0, 0);
+  will-change: transform, opacity;
+}
+
+.ccs-chassis-strip[data-assemble-ready="true"][data-assemble-motion="on"]
+  .ccs-chassis-sheen {
+  animation: ccs-chassis-sheen 650ms ease-out
+    calc(var(--ccs-delay) + 420ms) 1 both;
+}
+
+.ccs-chassis-tick {
+  position: absolute;
+  z-index: 2;
+  width: 6px;
+  height: 6px;
+  pointer-events: none;
+  border-style: solid;
+  border-width: 0;
+  opacity: 0;
+  transform: translate3d(var(--tick-x, 0), var(--tick-y, 0), 0);
+  transition: opacity 280ms ease;
+  transition-delay: calc(var(--ccs-delay) + 240ms);
+  will-change: transform, opacity;
+}
+
+.ccs-chassis-tick--tl {
+  top: 4px;
+  left: 4px;
+  border-top-width: 1px;
+  border-left-width: 1px;
+  --tick-x: -3px;
+  --tick-y: -3px;
+}
+
+.ccs-chassis-tick--tr {
+  top: 4px;
+  right: 4px;
+  border-top-width: 1px;
+  border-right-width: 1px;
+  --tick-x: 3px;
+  --tick-y: -3px;
+}
+
+.ccs-chassis-tick--bl {
+  bottom: 4px;
+  left: 4px;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+  --tick-x: -3px;
+  --tick-y: 3px;
+}
+
+.ccs-chassis-tick--br {
+  bottom: 4px;
+  right: 4px;
+  border-bottom-width: 1px;
+  border-right-width: 1px;
+  --tick-x: 3px;
+  --tick-y: 3px;
+}
+
+.ccs-chassis-strip[data-assemble-ready="true"][data-assemble-motion="on"]
+  .ccs-chassis-tick {
+  opacity: 0.55;
+  animation: ccs-chassis-tick-lock 520ms cubic-bezier(0.22, 1, 0.36, 1)
+    var(--ccs-delay) both;
+}
+
+.ccs-chassis-plate:hover .ccs-chassis-tick {
+  opacity: 1;
+  transition-delay: 0ms;
+}
+
+/* Locked / no-motion / reduced-motion guarantees */
+.ccs-assemble-plate[data-assemble-motion="off"],
+.ccs-assemble-seam[data-assemble-motion="off"] {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+  clip-path: none !important;
+}
+
+.ccs-assemble-plate[data-assemble-motion="off"] .ccs-assemble-bracket {
+  animation: none !important;
+  opacity: 0.55 !important;
+  transform: none !important;
+}
+
+.ccs-assemble-sweep[data-assemble-motion="off"]::before {
+  animation: none !important;
+  display: none !important;
+  opacity: 0 !important;
+}
+
+.ccs-chassis-strip[data-assemble-motion="off"] .ccs-chassis-plate {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+.ccs-chassis-strip[data-assemble-motion="off"] .ccs-chassis-top-seam {
+  animation: none !important;
+  opacity: 0.45 !important;
+  transform: none !important;
+}
+
+.ccs-chassis-strip[data-assemble-motion="off"] .ccs-chassis-tick {
+  animation: none !important;
+  opacity: 0.55 !important;
+  transform: none !important;
+}
+
+.ccs-chassis-strip[data-assemble-motion="off"] .ccs-chassis-sheen {
+  animation: none !important;
+  display: none !important;
+  opacity: 0 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ccs-assemble-plate,
+  .ccs-assemble-seam {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+
+  .ccs-assemble-bracket {
+    animation: none !important;
+    transform: none !important;
+    opacity: 0.55 !important;
+  }
+
+  .ccs-assemble-sweep::before {
+    animation: none !important;
+    display: none !important;
+    opacity: 0 !important;
+  }
+
+  .ccs-chassis-plate,
+  .ccs-chassis-top-seam {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .ccs-chassis-top-seam {
+    opacity: 0.45 !important;
+  }
+
+  .ccs-chassis-tick {
+    animation: none !important;
+    transition: none !important;
+    opacity: 0.55 !important;
+    transform: none !important;
+  }
+
+  .ccs-chassis-sheen {
+    animation: none !important;
+    display: none !important;
+    opacity: 0 !important;
+  }
+}

@@ -8,6 +8,11 @@ import { CHROME, PAGE_CONTAINER } from "@/config/site";
 import { cn } from "@/lib/cn";
 import { formatFoundingDate } from "@/lib/founding";
 import { formatDhakaDate, formatDhakaRange } from "@/lib/dhakaTime";
+import {
+ AssemblePlate,
+ AssembleSeam,
+ AssembleSweep,
+} from "@/components/SuitAssemble";
 import type { EventItem, WingItem } from "@/types/cms";
 import { FoundingChapterPoints } from "./FoundingChapterPoints";
 import { PhotoPlaceholder } from "./PhotoPlaceholder";
@@ -67,34 +72,63 @@ function SpotlightStats({
  return (
   <div className="w-full bg-[#FAF9F6]">
    <div className={cn(PAGE_CONTAINER, "py-6 sm:py-7 lg:py-8")}>
-    <div className="flex flex-col gap-1 pb-2.5 sm:flex-row sm:items-baseline sm:justify-between">
+    <AssemblePlate
+     direction="left"
+     delay={0}
+     className="flex flex-col gap-1 pb-2.5 sm:flex-row sm:items-baseline sm:justify-between"
+    >
      <p className="text-[12.5px] font-medium text-[#5B6472]">
       By the numbers
      </p>
      <p className="text-[12px] text-[#6B7280] sm:text-right sm:text-[12.5px]">
       {note}
      </p>
+    </AssemblePlate>
+    <div className="relative mt-2 h-[2px] overflow-hidden">
+     <AssembleSeam accent="#14294B" delay={60} />
+     <AssembleSweep
+      tone="light"
+      delay={220}
+      className="absolute inset-x-0 top-0"
+     />
     </div>
-    <dl
-     className={cn(
-      "flex flex-col divide-y divide-[#E5E3DC] border-y border-[#E5E3DC] sm:grid sm:divide-y-0 sm:divide-x",
-      colsClass,
-     )}
+    <AssemblePlate
+     direction="center"
+     delay={80}
+     brackets
+     bracketTone="navy"
     >
-     {stats.map((stat) => (
-      <div
-       key={stat.label}
-       className="flex items-baseline justify-between gap-4 py-2.5 sm:block sm:px-4 sm:py-5 sm:text-center"
-      >
-       <dt className="text-[12px] text-[#5B6472] sm:text-[12.5px]">
-        {stat.label}
-       </dt>
-       <dd className="whitespace-nowrap text-[1.25rem] font-semibold leading-[1.15] tracking-[-0.02em] text-[#14294B] tabular-nums sm:mt-1 sm:text-[1.45rem]">
-        {stat.value}
-       </dd>
-      </div>
-     ))}
-    </dl>
+     <dl
+      className={cn(
+       "flex flex-col divide-y divide-[#E5E3DC] sm:grid sm:divide-y-0 sm:divide-x",
+       colsClass,
+      )}
+     >
+      {stats.map((stat, index) => (
+       <AssemblePlate
+        key={stat.label}
+        direction="bottom"
+        delay={90 * (index + 1)}
+        className="flex items-baseline justify-between gap-4 py-2.5 sm:block sm:px-4 sm:py-5 sm:text-center"
+       >
+        <dt className="text-[12px] text-[#5B6472] sm:text-[12.5px]">
+         {stat.label}
+        </dt>
+        <dd className="whitespace-nowrap text-[1.25rem] font-semibold leading-[1.15] tracking-[-0.02em] text-[#14294B] tabular-nums sm:mt-1 sm:text-[1.45rem]">
+         {stat.value}
+        </dd>
+       </AssemblePlate>
+      ))}
+     </dl>
+    </AssemblePlate>
+    <div className="relative mt-0 h-[2px] overflow-hidden">
+     <AssembleSeam accent="#14294B" delay={180} />
+     <AssembleSweep
+      tone="light"
+      delay={380}
+      className="absolute inset-x-0 top-0"
+     />
+    </div>
    </div>
   </div>
  );
@@ -145,9 +179,23 @@ export function SpotlightSection({
     className="scroll-mt-20 border-b border-hairline bg-canvas-alt"
    >
     <div className="w-full bg-[#0F213D] text-canvas">
+     <div className="relative h-[2px] overflow-hidden">
+      <AssembleSeam accent="light" delay={0} />
+      <AssembleSweep
+       tone="dark"
+       delay={180}
+       className="absolute inset-x-0 top-0"
+      />
+     </div>
      <div className={cn(PAGE_CONTAINER, "py-10 sm:py-12 lg:py-14")}>
       <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
-       <div className="min-w-0 lg:col-span-7">
+       <AssemblePlate
+        direction="left"
+        delay={80}
+        brackets
+        bracketTone="teal"
+        className="min-w-0 lg:col-span-7"
+       >
         <p className="text-[13px] text-white/75">
          Founding Chapter · Est. {foundingLabel}
         </p>
@@ -188,7 +236,7 @@ export function SpotlightSection({
           Pick a featured event →
          </Link>
         ) : null}
-       </div>
+       </AssemblePlate>
 
        <div className="min-w-0 lg:col-span-5">
         <FoundingChapterPoints items={panelItems} />
@@ -215,9 +263,23 @@ export function SpotlightSection({
    className="scroll-mt-20 border-b border-hairline bg-canvas-alt"
   >
    <div className="w-full bg-[#0F213D] text-canvas">
+    <div className="relative h-[2px] overflow-hidden">
+     <AssembleSeam accent="light" delay={0} />
+     <AssembleSweep
+      tone="dark"
+      delay={180}
+      className="absolute inset-x-0 top-0"
+     />
+    </div>
     <div className={cn(PAGE_CONTAINER, "py-10 sm:py-12 lg:py-14")}>
      <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
-      <div className="min-w-0 lg:col-span-7">
+      <AssemblePlate
+       direction="left"
+       delay={80}
+       brackets
+       bracketTone="teal"
+       className="min-w-0 lg:col-span-7"
+      >
        <p className="text-[13px] text-white/75">
         {categoryLabel}
         {dateLabel ? ` · ${dateLabel}` : ""}
@@ -275,7 +337,7 @@ export function SpotlightSection({
          See All Events
         </Link>
        </div>
-      </div>
+      </AssemblePlate>
 
       <Link
        href={`/events/${event.slug}`}
