@@ -266,8 +266,8 @@ export function Navbar() {
  return (
   <>
    <header className="sticky top-0 z-40 border-b border-hairline bg-canvas-alt/90 backdrop-blur-xl">
-    <div className={cn(PAGE_CONTAINER, "flex h-16 items-center justify-between gap-3")}>
-     <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+    <div className={cn(PAGE_CONTAINER, "relative flex h-16 items-center justify-between gap-3 overflow-visible")}>
+     <div className="flex min-w-0 flex-1 items-center gap-2 overflow-visible sm:gap-3 lg:flex-initial">
       <button
        type="button"
        onClick={() => {
@@ -293,19 +293,22 @@ export function Navbar() {
 
       <Link
        href="/"
-       className="flex min-w-0 items-center gap-2 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy"
+       className="flex min-w-0 flex-1 items-center gap-2 overflow-visible rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy"
        aria-label={`${APP_NAME} home`}
       >
        <span
         className={cn(
-         "inline-flex h-9 max-w-[120px] shrink-0 items-center justify-center sm:max-w-[160px]",
+         "inline-flex h-9 max-w-[110px] shrink-0 items-center justify-center overflow-visible sm:max-w-[160px]",
          branding.navbarLogoShowWhiteTile &&
           "rounded-lg bg-white p-1 ring-1 ring-hairline",
         )}
        >
-        <Logo size={36} className="h-full w-auto max-w-full object-contain" />
+        <Logo
+         size={36}
+         className="h-full max-h-8 w-auto max-w-[110px] shrink-0 object-contain sm:max-h-9 sm:max-w-[160px]"
+        />
        </span>
-       <span className="truncate font-display text-[15px] font-semibold tracking-[-0.025em] text-ink sm:text-[16px]">
+       <span className="min-w-0 truncate font-display text-[15px] font-semibold tracking-[-0.025em] text-ink sm:text-[16px]">
         Career Club STEC
        </span>
       </Link>
@@ -335,7 +338,7 @@ export function Navbar() {
       })}
      </nav>
 
-     <div className="flex items-center shrink-0 gap-1.5">
+     <div className="flex shrink-0 items-center gap-1.5 overflow-visible">
       <div className="hidden items-center gap-1.5 md:flex">
        {isPending ? (
         <span
@@ -349,6 +352,14 @@ export function Navbar() {
        )}
        <AuthButton />
       </div>
+      {!isPending && !session ? (
+       <Link
+        href="/login"
+        className="inline-flex h-9 shrink-0 items-center justify-center rounded-md border border-[#E5E3DC] bg-white px-2.5 text-[13px] font-medium text-ink-secondary transition-colors hover:border-navy hover:text-navy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy md:hidden"
+       >
+        Sign In
+       </Link>
+      ) : null}
       {!isPending && session ? <NotificationBell /> : null}
      </div>
     </div>
@@ -377,14 +388,17 @@ export function Navbar() {
        >
         <span
          className={cn(
-          "inline-flex h-9 max-w-[120px] shrink-0 items-center justify-center sm:max-w-[160px]",
+          "inline-flex h-9 max-w-[110px] shrink-0 items-center justify-center overflow-visible sm:max-w-[160px]",
           branding.navbarLogoShowWhiteTile &&
            "rounded-lg bg-white p-1 ring-1 ring-hairline",
          )}
         >
-         <Logo size={36} className="h-full w-auto max-w-full object-contain" />
+         <Logo
+          size={36}
+          className="h-full max-h-8 w-auto max-w-[110px] shrink-0 object-contain sm:max-h-9 sm:max-w-[160px]"
+         />
         </span>
-        <span className="truncate font-display text-[15px] font-semibold tracking-[-0.02em] text-ink">
+        <span className="min-w-0 truncate font-display text-[15px] font-semibold tracking-[-0.02em] text-ink">
          Career Club STEC
         </span>
        </Link>
@@ -436,14 +450,24 @@ export function Navbar() {
          {isPending ? (
           <span className="px-2.5 py-2.5 text-sm text-ink-muted">Checking account...</span>
          ) : !session ? (
-          <Link
-           href="/join"
-           onClick={() => setOpen(false)}
-           aria-current={drawerLinkState("/join").ariaCurrent}
-           className={drawerLinkClass("/join")}
-          >
-           Join the Club
-          </Link>
+          <>
+           <Link
+            href="/join"
+            onClick={() => setOpen(false)}
+            aria-current={drawerLinkState("/join").ariaCurrent}
+            className={drawerLinkClass("/join")}
+           >
+            Join the Club
+           </Link>
+           <Link
+            href="/login"
+            onClick={() => setOpen(false)}
+            aria-current={drawerLinkState("/login").ariaCurrent}
+            className={drawerLinkClass("/login")}
+           >
+            Sign In
+           </Link>
+          </>
          ) : (
           <>
            <Link

@@ -40,7 +40,7 @@ export function NotificationRow({
    <span className="min-w-0 flex-1">
     <span
      className={cn(
-      "block text-[13px] leading-5 text-ink",
+      "block break-words text-[13px] leading-5 text-ink",
       item.isRead ? "font-medium" : "font-semibold",
      )}
     >
@@ -48,7 +48,7 @@ export function NotificationRow({
     </span>
     <span
      className={cn(
-      "mt-0.5 block text-xs leading-5 text-ink-secondary",
+      "mt-0.5 block break-words text-xs leading-5 text-ink-secondary",
       compact && "line-clamp-2",
      )}
     >
@@ -199,7 +199,7 @@ export function NotificationBell({ className }: { className?: string }) {
  }
 
  return (
-  <div ref={rootRef} className={cn("relative", className)}>
+  <div ref={rootRef} className={cn("relative shrink-0 overflow-visible", className)}>
    <button
     type="button"
     onClick={togglePanel}
@@ -207,12 +207,12 @@ export function NotificationBell({ className }: { className?: string }) {
     aria-expanded={open}
     aria-haspopup="true"
     aria-controls="notification-bell-panel"
-    className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-hairline bg-canvas text-ink-secondary transition-colors hover:border-navy hover:text-navy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+    className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center overflow-visible rounded-md border border-[#E5E3DC] bg-white text-ink-secondary transition-colors hover:border-navy hover:text-navy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy sm:h-10 sm:w-10"
    >
     <svg
      aria-hidden
      viewBox="0 0 20 20"
-     className="h-4 w-4"
+     className="h-4 w-4 sm:h-[18px] sm:w-[18px]"
      fill="none"
      stroke="currentColor"
      strokeWidth="1.5"
@@ -223,7 +223,7 @@ export function NotificationBell({ className }: { className?: string }) {
      <path d="M8 15a2.1 2.1 0 0 0 4 0" />
     </svg>
     {unreadCount > 0 ? (
-     <span className="absolute -right-1 -top-1 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-md bg-navy px-1 text-[10px] font-semibold leading-none tabular-nums text-white">
+     <span className="pointer-events-none absolute -right-1 -top-1 inline-flex h-[18px] min-w-[18px] items-center justify-center whitespace-nowrap rounded-md bg-navy px-1 text-[10px] font-semibold leading-none tabular-nums text-white">
       {unreadCount > 99 ? "99+" : unreadCount}
      </span>
     ) : null}
@@ -232,7 +232,7 @@ export function NotificationBell({ className }: { className?: string }) {
    {open ? (
     <div
      id="notification-bell-panel"
-     className="absolute right-0 top-[calc(100%+0.5rem)] z-[85] w-[22rem] max-w-[calc(100vw-1rem)] overflow-hidden rounded-lg border border-hairline bg-canvas shadow-[0_12px_30px_rgba(17,21,28,0.12)]"
+     className="fixed left-3 right-3 top-[68px] z-[85] max-h-[calc(100dvh-7rem)] w-auto overflow-x-hidden overflow-y-auto rounded-md border border-[#E5E3DC] bg-white shadow-[0_12px_30px_rgba(17,21,28,0.12)] sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:max-h-[480px] sm:w-[360px] sm:max-w-[calc(100vw-2rem)]"
     >
      <div className="flex items-center justify-between gap-3 border-b border-hairline px-4 py-3">
       <p className="font-display text-sm font-semibold text-ink">Notifications</p>
