@@ -17,6 +17,16 @@ Each entry must use exactly these fields:
 
 - **Date:** 2026-12-26
 - **Scope:** `frontend`
+- **Summary:** Limited the white chassis strip to the four engineering departments and updated its responsive grid to a 4-column row / 2×2 mobile layout.
+- **Files Changed:**
+  - `frontend/src/components/site/SuitChassisStrip.tsx` (removed `BT` · `Affiliated with BUTEX` and `FC` · `Founding Cohort`; kept `01` Yarn Engineering, `02` Fabric Engineering, `03` Wet Process Engineering, `04` Apparel Engineering; directions `left`/`top`/`bottom`/`right` with 90ms stagger; grid `grid-cols-2 md:grid-cols-4` with `auto-rows-fr`, mobile `gap-2`, tablet/desktop `md:gap-2.5`, `h-full` equal-height plates; updated aria-label/comment to four departments; white/Navy styling, seam, ticks and reduced-motion safety unchanged)
+  - `frontend/src/app/globals.css` (comment updated from six-module to four-module SuitChassisStrip rail; no style changes)
+  - `CHANGES.md`
+- **Reason:** The strip represents the club's four engineering departments; keeping only 4 plates avoids a 3+1 orphan row at tablet/desktop widths and removes the affiliation/cohort items that duplicated other homepage content. Equal-height auto rows keep the 2×2 mobile grid balanced when a longer department name wraps.
+- **Verification / Notes:** Frontend `npm run typecheck`, `npm run lint` (zero warnings), and `npm run build` pass (44 routes). Headless Chromium checks passed **8/8**: exactly 4 plates with tags `01`–`04` and the four department labels, no `Affiliated with BUTEX` / `Founding Cohort` text inside the strip; 768/1024/1280/1440 render a single 4-column row, 360 renders a 2×2 grid; all plates equal height per viewport; delays `0s/0.09s/0.18s/0.27s`, duration `0.62s`, directions left/top/bottom/right; white/Navy surfaces intact; zero overflow at all tested widths; reduced motion locks 4 plates visible with no animation. Live `/` verified after deploy.
+
+- **Date:** 2026-12-26
+- **Scope:** `frontend`
 - **Summary:** Restored the department chassis and Founding Chapter spotlight to clean white/navy editorial surfaces and hardened the assembly animation timing/reveal behavior.
 - **Files Changed:**
   - `frontend/src/components/site/SuitChassisStrip.tsx` (white `bg-white border-y border-[#E5E3DC]` band; plates `bg-[#FAF9F6] hover:bg-white border-[#E5E3DC] hover:border-[#14294B]/45`; removed all accent colors/inline styles; muted navy tags, `#14294B` labels, navy top seam at `/20` opacity rising to full on hover, corner ticks `#14294B/25` darkening to `/60`; 90ms stagger)

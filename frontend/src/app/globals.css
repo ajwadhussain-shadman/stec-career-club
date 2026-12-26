@@ -608,7 +608,7 @@ body {
   animation: ccs-sweep-glint 650ms ease-out var(--ccs-delay) 1 both;
 }
 
-/* Six-module SuitChassisStrip rail */
+/* Four-module SuitChassisStrip rail */
 @keyframes ccs-chassis-left {
   from {
     opacity: 0;

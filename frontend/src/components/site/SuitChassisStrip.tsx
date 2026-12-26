@@ -9,8 +9,6 @@ export const SUIT_CHASSIS_DEFAULT_LABELS = [
  "Fabric Engineering",
  "Wet Process Engineering",
  "Apparel Engineering",
- "Affiliated with BUTEX",
- "Founding Cohort",
 ] as const;
 
 const MODULES = [
@@ -32,24 +30,14 @@ const MODULES = [
  {
   tag: "04",
   label: SUIT_CHASSIS_DEFAULT_LABELS[3],
-  direction: "top",
- },
- {
-  tag: "BT",
-  label: SUIT_CHASSIS_DEFAULT_LABELS[4],
-  direction: "bottom",
- },
- {
-  tag: "FC",
-  label: SUIT_CHASSIS_DEFAULT_LABELS[5],
   direction: "right",
  },
 ] as const;
 
 /**
- * Six-module white editorial chassis rail between the hero banner and the
+ * Four-module white editorial chassis rail between the hero banner and the
  * Founding Chapter block. CMS identityStrip labels stay editable while the
- * six tags/geometry remain fixed.
+ * four tags/geometry remain fixed.
  */
 export function SuitChassisStrip({ items }: { items?: string[] }) {
  const { ref, ready, motionOff } = useAssembleReveal<HTMLElement>();
@@ -57,13 +45,13 @@ export function SuitChassisStrip({ items }: { items?: string[] }) {
  return (
   <section
    ref={ref}
-   aria-label="Departments and affiliation"
+   aria-label="Engineering departments"
    data-assemble-ready={ready ? "true" : "false"}
    data-assemble-motion={motionOff ? "off" : "on"}
    className="ccs-chassis-strip relative w-full overflow-x-clip border-y border-[#E5E3DC] bg-white"
   >
    <div className="mx-auto w-full max-w-[1200px] px-4 py-3 sm:px-6 sm:py-3.5 lg:px-8">
-    <ol className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-2.5 lg:grid-cols-6">
+    <ol className="grid auto-rows-fr grid-cols-2 items-stretch gap-2 sm:gap-3 md:grid-cols-4 md:gap-2.5">
      {MODULES.map((module, index) => {
       const label = items?.[index]?.trim() || module.label;
       return (
@@ -71,7 +59,7 @@ export function SuitChassisStrip({ items }: { items?: string[] }) {
         key={module.tag}
         style={{ "--ccs-delay": `${index * 90}ms` } as CSSProperties}
         className={cn(
-         "ccs-chassis-plate group relative overflow-hidden rounded-md border border-[#E5E3DC] bg-[#FAF9F6] px-3 py-2.5 transition-colors hover:border-[#14294B]/45 hover:bg-white",
+         "ccs-chassis-plate group relative h-full overflow-hidden rounded-md border border-[#E5E3DC] bg-[#FAF9F6] px-3 py-2.5 transition-colors hover:border-[#14294B]/45 hover:bg-white",
          `ccs-chassis-plate--${module.direction}`,
         )}
        >
