@@ -3,7 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { CHROME } from "@/config/site";
 import { ApiRequestError, api, errorMessage } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { formatDhakaRange } from "@/lib/dhakaTime";
@@ -239,7 +238,7 @@ export function EventDetail({ slug }: { slug: string }) {
          </div>
         ) : (
          <PhotoPlaceholder
-          label={CHROME.posterFrame}
+          label="Event photo coming soon"
           bordered={false}
           className="aspect-[16/9] w-full"
          />

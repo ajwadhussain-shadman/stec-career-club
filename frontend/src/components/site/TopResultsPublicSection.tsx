@@ -8,19 +8,21 @@ import {
  COMPACT_FILTER_BUTTON,
  COMPACT_FILTER_INACTIVE,
 } from "@/config/site";
+import { DepartmentBadge } from "@/components/TextileMarks";
 import { api, errorMessage } from "@/lib/api";
+import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/cn";
 import {
  RESULT_DEPARTMENT_OPTIONS,
  resultDepartmentLabel,
 } from "@/lib/results";
-import { authClient } from "@/lib/auth-client";
 import type {
  ResultDepartment,
  TopResult,
  TopResultsResponse,
 } from "@/types/results";
 import { Lightbox } from "./Lightbox";
+import { PhotoPlaceholder } from "./PhotoPlaceholder";
 import {
  TopResultCard,
  topResultLightboxItems,
@@ -97,11 +99,13 @@ export function DepartmentTopResults() {
       onClick={() => setFilter(option.value)}
       className={cn(
        COMPACT_FILTER_BUTTON,
+       "gap-1.5",
        filter === option.value
         ? COMPACT_FILTER_ACTIVE
         : COMPACT_FILTER_INACTIVE,
       )}
      >
+      <DepartmentBadge department={option.value} size={16} />
       {option.label}
      </button>
     ))}
@@ -143,10 +147,12 @@ export function DepartmentTopResults() {
    </button>
   </div>
  ) : results.length === 0 ? (
-  <div className="flex flex-col gap-3 rounded-2xl border border-dashed border-line-strong bg-canvas-alt px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
-   <p className="max-w-[54ch] text-[13.5px] leading-[1.55] text-ink-muted">
-    Department top results will appear here once posted by CRs or Admins.
-   </p>
+  <div className="flex flex-col gap-3">
+   <PhotoPlaceholder
+    label="Top result coming soon"
+    note="Department top results will appear here once posted by CRs or Admins."
+    className="min-h-[168px] w-full rounded-md"
+   />
    {canManage ? (
     <Link
      href={manageHref}

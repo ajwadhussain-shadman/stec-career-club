@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
-import { CHROME, PAGE_CONTAINER } from "@/config/site";
+import { PAGE_CONTAINER } from "@/config/site";
 import { cn } from "@/lib/cn";
 import { formatFoundingDate } from "@/lib/founding";
 import { formatDhakaDate, formatDhakaRange } from "@/lib/dhakaTime";
@@ -70,7 +70,7 @@ function SpotlightStats({
   "Sylhet Textile Engineering College — a founding chapter built for the students of today.";
 
  return (
-  <div className="w-full bg-[#FAF9F6]">
+  <div className="textile-plain-weave w-full bg-[#FAF9F6]">
    <div className={cn(PAGE_CONTAINER, "py-6 sm:py-7 lg:py-8")}>
     <AssemblePlate
      direction="left"
@@ -178,7 +178,7 @@ export function SpotlightSection({
     id="spotlight"
     className="scroll-mt-20 border-b border-[#E5E3DC] bg-white"
    >
-    <div className="w-full bg-white text-[#14294B]">
+    <div className="textile-plain-weave w-full bg-white text-[#14294B]">
      <div className="relative h-[2px] overflow-hidden">
       <AssembleSeam accent="#14294B" delay={0} />
       <AssembleSweep
@@ -368,11 +368,11 @@ export function SpotlightSection({
          )}
         />
        ) : (
-        <PhotoPlaceholder
-         label={CHROME.posterFrame}
-         bordered={false}
-         className="absolute inset-0"
-        />
+         <PhotoPlaceholder
+          label="Event photo coming soon"
+          bordered={false}
+          className="absolute inset-0"
+         />
        )}
       </Link>
      </div>

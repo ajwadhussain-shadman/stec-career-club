@@ -38,10 +38,10 @@ export const DRAWER_NAV_GROUPS = [
    { label: "About", href: "/about" },
    { label: "Focus", href: "/#focus" },
    { label: "Events", href: "/events" },
-   { label: "Campus", href: "/#campus" },
-   { label: "Gallery", href: "/#gallery" },
-   { label: "Leadership", href: "/#leadership" },
-   { label: "Top Results", href: "/#results" },
+   { label: "Campus", href: "/campus" },
+   { label: "Gallery", href: "/gallery" },
+   { label: "Leadership", href: "/leadership" },
+   { label: "Top Results", href: "/results" },
    { label: "Blog / News", href: "/blog" },
   ],
  },
@@ -59,12 +59,37 @@ export const DRAWER_NAV_GROUPS = [
 export const MOBILE_NAV_LINKS: ReadonlyArray<{ label: string; href: string }> =
  DRAWER_NAV_GROUPS.flatMap((group) => [...group.items]);
 
+export const PAGE_CONTAINER =
+ "max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 w-full";
+
+export const SECTION_HEADING =
+ "font-display text-[1.45rem] sm:text-[1.7rem] lg:text-[1.85rem] leading-[1.15] tracking-[-0.02em] font-semibold text-ink";
+
+export const SECTION_SUBTITLE =
+ "text-[13.5px] sm:text-[14.5px] leading-[1.55] max-w-[54ch] text-ink-muted";
+
+export const SECTION_PADDING = "py-10 sm:py-12 lg:py-14";
+
+export const COMPACT_PRIMARY_BUTTON =
+ "inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-navy px-3.5 py-2 text-[13px] font-semibold text-canvas transition-colors hover:bg-navy-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy";
+
+export const COMPACT_SECONDARY_BUTTON =
+ "inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-line-strong bg-canvas px-3.5 py-2 text-[13px] font-semibold text-ink transition-colors hover:border-navy hover:text-navy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy";
+
+export const COMPACT_FILTER_BUTTON =
+ "inline-flex h-9 items-center justify-center whitespace-nowrap rounded-lg border px-3 py-2 text-[13px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy";
+
+export const COMPACT_FILTER_ACTIVE = "border-navy bg-navy text-canvas";
+export const COMPACT_FILTER_INACTIVE =
+ "border-hairline bg-canvas text-ink-secondary hover:border-navy hover:text-navy";
+
 export const FOOTER_LINKS = [
  { label: "About", href: "/about" },
- { label: "Focus", href: "/#focus" },
+ { label: "Leadership", href: "/leadership" },
  { label: "Events", href: "/events" },
- { label: "Campus", href: "/#campus" },
- { label: "Gallery", href: "/#gallery" },
+ { label: "Top Results", href: "/results" },
+ { label: "Campus", href: "/campus" },
+ { label: "Gallery", href: "/gallery" },
  { label: "Academics", href: "/academics" },
  { label: "Blog", href: "/blog" },
  { label: "Donate", href: "/donate" },
@@ -72,12 +97,4 @@ export const FOOTER_LINKS = [
  { label: "Join the Club", href: "/join" },
 ] as const;
 
-/** Structural / empty-state chrome only — never club copy. */
-export const CHROME = {
- bannerFrame: "Banner photo, 16:9",
- posterFrame: "Event photo, 16:9",
- campusFrame: "Campus photo, 4:3",
- galleryFrame: "Gallery photo",
- spotlightFrame: "Spotlight event",
- emptyEvents: "Event photo",
-} as const;
+

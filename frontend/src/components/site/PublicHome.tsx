@@ -35,6 +35,7 @@ import { Footer } from "./Footer";
 import { HeroCarousel } from "./HeroCarousel";
 import { Lightbox } from "./Lightbox";
 import { Navbar } from "./Navbar";
+import { PhotoPlaceholder } from "./PhotoPlaceholder";
 import { SmartLink } from "./SmartLink";
 import { SpotlightSection } from "./SpotlightSection";
 import { SuitChassisStrip } from "./SuitChassisStrip";
@@ -421,6 +422,8 @@ export function PublicHome() {
       </div>
      </HeroCarousel>
 
+     <div aria-hidden className="textile-twill-edge h-2 w-full" />
+
      {identityItems.length > 0 ? (
       <SuitChassisStrip items={identityItems} />
      ) : null}
@@ -527,11 +530,12 @@ export function PublicHome() {
        itemCount={filteredEvents.length}
        empty={
         data.events.length === 0 ? (
-         <div className="flex flex-col gap-3 rounded-2xl border border-dashed border-line-strong bg-canvas px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="max-w-[54ch] text-[13.5px] leading-[1.55] text-ink-muted">
-           Published events and programmes will appear here once added in the
-           admin panel.
-          </p>
+         <div className="flex flex-col gap-3">
+          <PhotoPlaceholder
+           label="Event photo coming soon"
+           note="Published events and programmes will appear here once added in the admin panel."
+           className="min-h-[156px] w-full rounded-md"
+          />
           <AdminInlineLink label="Add an event" />
          </div>
         ) : (
@@ -640,10 +644,12 @@ export function PublicHome() {
        }
        itemCount={data.campusMedia.length}
        empty={
-        <div className="flex flex-col gap-3 rounded-2xl border border-dashed border-line-strong bg-canvas px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
-         <p className="max-w-[54ch] text-[13.5px] leading-[1.55] text-ink-muted">
-          Campus photos will appear here once added in the admin panel.
-         </p>
+        <div className="flex flex-col gap-3">
+         <PhotoPlaceholder
+          label="Campus photo coming soon"
+          note="Campus photos will appear here once added in the admin panel."
+          className="min-h-[156px] w-full rounded-md"
+         />
          <AdminInlineLink label="Add campus photos" />
         </div>
        }
@@ -713,11 +719,12 @@ export function PublicHome() {
        }
        itemCount={data.galleryMedia.length}
        empty={
-        <div className="flex flex-col gap-3 rounded-2xl border border-dashed border-line-strong bg-canvas px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
-         <p className="max-w-[54ch] text-[13.5px] leading-[1.55] text-ink-muted">
-          Club photos will appear here as the first workshops and campus
-          moments happen.
-         </p>
+        <div className="flex flex-col gap-3">
+         <PhotoPlaceholder
+          label="Gallery photo coming soon"
+          note="Club photos will appear here as the first workshops and campus moments happen."
+          className="min-h-[156px] w-full rounded-md"
+         />
          <AdminInlineLink label="Add gallery photos" />
         </div>
        }

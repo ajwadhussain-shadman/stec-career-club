@@ -1,14 +1,21 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { APP_NAME, FOOTER_LINKS } from "@/config/site";
+import { cn } from "@/lib/cn";
+import {
+  APP_NAME,
+  FOOTER_LINKS,
+  PAGE_CONTAINER,
+  SITE_LOGO_SRC,
+} from "@/config/site";
 import { useNow } from "@/lib/useNow";
 import type { SiteContent } from "@/types/cms";
+import { WovenClubBadge } from "@/components/TextileMarks";
 import { AdminInlineLink } from "./AdminInlineLink";
-import { Logo } from "./Logo";
 
 const MICRO_LABEL =
- "text-sm font-medium text-canvas/60";
+ "text-[13px] font-medium text-canvas/60";
 
 const SOCIAL_LABEL: Record<"facebook" | "linkedin" | "instagram" | "whatsapp", string> = {
  facebook: "Facebook",
@@ -50,31 +57,34 @@ export function Footer({ settings }: { settings: SiteContent | null }) {
  return (
   <footer
    id="contact"
-   className="scroll-mt-24 border-t border-canvas/10 bg-navy text-canvas"
+   className="relative scroll-mt-20 overflow-hidden border-t border-canvas/10 bg-navy text-canvas"
   >
-   <div className="mx-auto w-full max-w-6xl px-5 py-14 sm:px-8 lg:py-16">
-    <div className="grid gap-12 lg:grid-cols-12">
+   <div aria-hidden className="textile-twill-edge h-2 w-full" />
+   <Image
+    src={SITE_LOGO_SRC}
+    alt=""
+    width={360}
+    height={356}
+    unoptimized
+    aria-hidden="true"
+    className="pointer-events-none absolute -bottom-10 -right-10 z-0 h-auto w-[280px] max-w-[55vw] select-none opacity-[0.04] grayscale"
+   />
+   <div className={cn(PAGE_CONTAINER, "relative z-10 py-10 lg:py-12")}>
+    <div className="grid gap-8 lg:grid-cols-12">
      <div className="lg:col-span-5">
-      <div className="flex items-center gap-3.5">
-       <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white p-1.5">
-        <Logo size={40} className="h-10 w-10 object-contain" />
-       </span>
-       <div>
-        <p className="font-display text-lg font-semibold tracking-[-0.02em] text-white">
-         {APP_NAME}
-        </p>
-        <p className="mt-0.5 text-xs text-canvas/55">
-         Founding Chapter, Sylhet
-        </p>
-       </div>
+      <div className="flex items-center gap-3">
+       <WovenClubBadge />
       </div>
+      <p className="mt-3 text-[11.5px] text-canvas/55">
+       Founding Chapter, Sylhet
+      </p>
       {tagline ? (
-       <p className="mt-6 max-w-[42ch] text-[15px] leading-7 text-canvas/75">
+       <p className="mt-4 max-w-[42ch] text-[13.5px] leading-[1.55] text-canvas/75">
         {tagline}
        </p>
       ) : null}
       {affiliation ? (
-       <p className="mt-5 max-w-[46ch] text-xs leading-5 text-canvas/65">
+       <p className="mt-3 max-w-[46ch] text-[11.5px] leading-5 text-canvas/65">
         {affiliation}
        </p>
       ) : null}
@@ -83,7 +93,7 @@ export function Footer({ settings }: { settings: SiteContent | null }) {
      <div className="lg:col-span-4">
       <h2 className={MICRO_LABEL}>Contact</h2>
       {hasContact ? (
-       <ul className="mt-5 space-y-3 text-sm leading-6">
+       <ul className="mt-4 space-y-2.5 text-[13px] leading-6">
         {email ? (
          <li>
           <a
@@ -111,7 +121,7 @@ export function Footer({ settings }: { settings: SiteContent | null }) {
         ) : null}
        </ul>
       ) : (
-       <p className="mt-5 max-w-[32ch] text-sm leading-6 text-canvas/55">
+       <p className="mt-4 max-w-[32ch] text-[13px] leading-6 text-canvas/55">
         Contact details will appear here once added in the admin panel.
        </p>
       )}
@@ -119,7 +129,7 @@ export function Footer({ settings }: { settings: SiteContent | null }) {
 
      <div className="lg:col-span-3">
       <h2 className={MICRO_LABEL}>Explore</h2>
-      <ul className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
+      <ul className="mt-4 grid grid-cols-2 gap-x-5 gap-y-2.5 text-[13px]">
        {FOOTER_LINKS.map((link) => (
         <li key={link.href}>
          <Link
@@ -133,9 +143,9 @@ export function Footer({ settings }: { settings: SiteContent | null }) {
       </ul>
 
       {socials.length > 0 ? (
-       <div className="mt-7">
+       <div className="mt-5">
         <h3 className={MICRO_LABEL}>Follow</h3>
-        <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+        <ul className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5 text-[13px]">
          {socials.map((social) => (
           <li key={social.url}>
            <a
@@ -154,7 +164,7 @@ export function Footer({ settings }: { settings: SiteContent | null }) {
      </div>
     </div>
 
-    <div className="mt-14 flex flex-col gap-3 border-t border-canvas/10 pt-6 text-xs text-canvas/55 sm:flex-row sm:items-center sm:justify-between">
+    <div className="mt-8 flex flex-col gap-2 border-t border-canvas/10 pt-4 text-[11.5px] text-canvas/55 sm:flex-row sm:items-center sm:justify-between">
      <p className="tabular-nums">
       ©{year !== null ? ` ${year}` : ""} {APP_NAME}
      </p>

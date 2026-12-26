@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, errorMessage } from "@/lib/api";
 import { cn } from "@/lib/cn";
+import { formatFoundingDate } from "@/lib/founding";
 import {
   formatEventCategory,
   identityItemsFromSettings,
@@ -26,9 +27,9 @@ import { Footer } from "./Footer";
 import { Navbar } from "./Navbar";
 import { PhotoPlaceholder } from "./PhotoPlaceholder";
 
-const SECTION_PAD = "mx-auto w-full max-w-6xl px-5 sm:px-8";
+const SECTION_PAD = "max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 w-full";
 const PRIMARY_BUTTON =
-  "inline-flex items-center justify-center gap-2 rounded-lg bg-navy px-5 py-2.5 text-sm font-semibold text-canvas transition-colors hover:bg-navy-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy";
+  "inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-navy px-3.5 py-2 text-[13px] font-semibold text-canvas transition-colors hover:bg-navy-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy";
 
 function sortByOrder<T extends { order: number }>(items: T[] | undefined): T[] {
   return [...(items ?? [])].sort((a, b) => a.order - b.order);
@@ -56,8 +57,8 @@ function LeaderCard({ leader }: { leader: Leader }) {
        alt={cardImage.altText || leader.name + " profile card"}
        fill
        unoptimized
-       sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-       className="object-contain p-3"
+       sizes="(min-width: 1024px) 280px, (min-width: 640px) 50vw, 100vw"
+       className="object-contain p-3 sm:p-4"
       />
      ) : photo ? (
       <Image
@@ -65,39 +66,42 @@ function LeaderCard({ leader }: { leader: Leader }) {
        alt={photo.altText || leader.name}
        fill
        unoptimized
-       sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-       className="object-cover"
+       sizes="(min-width: 1024px) 280px, (min-width: 640px) 50vw, 100vw"
+       className="object-cover object-top"
       />
      ) : (
       <PhotoPlaceholder
-       label="Portrait pending, 4:5"
+       label="Portrait coming soon"
+       department={leader.department}
        bordered={false}
        className="absolute inset-0"
       />
      )}
     </div>
-    <div className="p-5 sm:p-6">
-     <h3 className="font-display text-xl font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
+    <div className="p-3.5 sm:p-4">
+     <h3 className="font-display text-[14px] font-semibold leading-[1.3] text-ink sm:text-[15px]">
       {leader.name}
      </h3>
      {leader.roleTitle.trim() ? (
-      <p className="mt-1.5 text-sm font-medium text-navy">{leader.roleTitle}</p>
+      <p className="mt-1 text-[12.5px] font-medium text-navy sm:text-[13px]">
+       {leader.roleTitle}
+      </p>
      ) : null}
      {detailParts.length > 0 ? (
-      <p className="mt-2 text-xs leading-5 text-ink-muted">
+      <p className="mt-1.5 text-[12px] leading-5 text-ink-muted">
        {detailParts.join(" — ")}
       </p>
      ) : null}
      {leader.tenureLabel.trim() ? (
-      <p className="mt-1 text-xs text-ink-muted">{leader.tenureLabel}</p>
+      <p className="mt-1 text-[11.5px] text-ink-muted">{leader.tenureLabel}</p>
      ) : null}
      {leader.shortQuote.trim() ? (
-      <p className="mt-4 border-l-2 border-navy pl-3 text-sm italic leading-6 text-ink-secondary">
+      <p className="mt-3 border-l-2 border-navy pl-3 text-[12.5px] italic leading-5 text-ink-secondary">
        {leader.shortQuote.trim()}
       </p>
      ) : null}
      {leader.bio.trim() ? (
-      <p className="mt-4 whitespace-pre-line text-sm leading-6 text-ink-secondary">
+      <p className="mt-3 whitespace-pre-line text-[12.5px] leading-5 text-ink-secondary">
        {leader.bio}
       </p>
      ) : null}
@@ -133,35 +137,38 @@ function PartnerCard({ partner }: { partner: PartnerOrg }) {
   const typeLabel = PARTNER_TYPE_LABELS[partner.type] ?? formatEventCategory(partner.type);
 
   return (
-    <article className="flex h-full flex-col rounded-2xl border border-hairline bg-canvas p-6">
-      <div className="relative h-32 w-full overflow-hidden rounded-lg border border-hairline bg-white">
+    <article className="flex h-full flex-col rounded-2xl border border-hairline bg-canvas p-4">
+      <div className="relative h-16 w-[150px] max-w-full overflow-hidden rounded-lg border border-hairline bg-white sm:w-[170px]">
         {partner.logo ? (
           <Image
             src={partner.logo.urls.card}
             alt={partner.logo.altText || partner.name}
             fill
             unoptimized
-            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-            className="object-contain p-5 grayscale transition-[filter] duration-300 hover:grayscale-0"
+            sizes="170px"
+            className="object-contain grayscale transition-[filter] duration-300 hover:grayscale-0"
           />
         ) : (
           <PhotoPlaceholder
-            label="Logo pending"
+            label="Logo coming soon"
             bordered={false}
+            compact
             className="h-full w-full"
           />
         )}
       </div>
-      <div className="mt-5 flex flex-wrap items-center gap-2">
-        <span className="rounded-md border border-hairline bg-surface px-2.5 py-1 text-xs font-medium text-ink-secondary">
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <span className="rounded-md border border-hairline bg-surface px-2 py-0.5 text-[11px] font-medium text-ink-secondary">
           {typeLabel}
         </span>
       </div>
-      <h3 className="mt-3 font-display text-xl font-semibold leading-[1.18] tracking-[-0.02em] text-ink">
+      <h3 className="mt-2 font-display text-[14px] font-semibold leading-[1.3] text-ink sm:text-[15px]">
         {partner.name}
       </h3>
       {partner.description.trim() ? (
-        <p className="mt-2 text-sm leading-6 text-ink-muted">{partner.description}</p>
+        <p className="mt-1.5 whitespace-pre-line text-[12.5px] leading-[1.5] text-ink-muted">
+          {partner.description}
+        </p>
       ) : null}
       {websiteOk ? (
         <a
@@ -182,13 +189,13 @@ function AboutSkeleton() {
   return (
     <main className="flex-1">
       <section className="border-b border-hairline bg-canvas-alt">
-        <div className={cn(SECTION_PAD, "py-12 lg:py-16")}>
+        <div className={cn(SECTION_PAD, "py-10 sm:py-12 lg:py-14")}>
           <div className="h-4 w-28 rounded bg-surface" />
           <div className="mt-4 h-11 w-full max-w-xl rounded-xl bg-surface" />
           <div className="mt-4 h-4 w-full max-w-2xl rounded bg-surface" />
         </div>
       </section>
-      <section className={cn(SECTION_PAD, "space-y-4 py-10 lg:py-14")}>
+      <section className={cn(SECTION_PAD, "space-y-4 py-10 sm:py-12 lg:py-14")}>
         <div className="h-5 w-40 rounded bg-surface" />
         <div className="h-4 w-full max-w-3xl rounded bg-surface" />
         <div className="h-4 w-full max-w-2xl rounded bg-surface" />
@@ -305,13 +312,13 @@ export function AboutPage() {
   const title = settings?.aboutTitle?.trim() || "About Career Club STEC";
   const story = settings?.aboutDescription?.trim() || "";
   const affiliation = settings?.disambiguationLine?.trim() || "";
-  const foundingYear = settings?.foundingDate?.trim().slice(0, 4) || "";
+  const foundingLabel = formatFoundingDate(settings?.foundingDate);
   const aviation = [affiliation, identityItems.join(" — ")]
     .filter(Boolean)
     .join(" — ");
 
   return (
-    <div className="flex min-h-screen flex-col bg-canvas-alt">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-canvas-alt">
       <Navbar />
       {loading ? (
         <AboutSkeleton />
@@ -319,7 +326,7 @@ export function AboutPage() {
         <main className="flex flex-1 items-center justify-center px-5 py-24 sm:px-8">
           <div className="w-full max-w-lg rounded-2xl border border-hairline bg-canvas p-8 sm:p-10">
             <p className="text-sm font-medium text-navy">Career Club STEC</p>
-            <h1 className="mt-3 font-display text-3xl font-semibold tracking-[-0.03em] text-ink">
+            <h1 className="mt-2.5 font-display text-[1.45rem] font-semibold tracking-[-0.02em] text-ink">
               About could not load
             </h1>
             <p className="mt-3 text-sm leading-6 text-ink-muted">{error}</p>
@@ -332,9 +339,9 @@ export function AboutPage() {
       ) : (
         <main className="flex-1">
           <section className="border-b border-hairline bg-canvas-alt">
-            <div className={cn(SECTION_PAD, "py-12 lg:py-16")}>
+            <div className={cn(SECTION_PAD, "py-10 sm:py-12 lg:py-14")}>
               <p className="text-sm font-medium text-ink-muted">Career Club STEC</p>
-              <h1 className="mt-3 max-w-[20ch] text-balance font-display text-4xl font-semibold leading-[1.08] tracking-[-0.03em] text-ink sm:text-5xl">
+              <h1 className="mt-2 max-w-[22ch] text-balance font-display text-[1.65rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink sm:text-[2rem]">
                 {title}
               </h1>
               {identityItems.length > 0 ? (
@@ -354,18 +361,16 @@ export function AboutPage() {
                   {aviation}
                 </p>
               ) : null}
-              {foundingYear ? (
-                <p className="mt-4 text-sm text-ink-muted tabular-nums">
-                  Founded in {foundingYear}
-                </p>
-              ) : null}
+              <p className="mt-4 text-sm text-ink-muted tabular-nums">
+                Founded {foundingLabel}
+              </p>
             </div>
           </section>
 
-          <section className={cn(SECTION_PAD, "border-b border-hairline py-12 lg:py-16")}>
+          <section className={cn(SECTION_PAD, "border-b border-hairline py-10 sm:py-12 lg:py-14")}>
             <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
               <div className="lg:col-span-4">
-                <h2 className="font-display text-3xl font-semibold leading-[1.1] tracking-[-0.025em] text-ink sm:text-4xl">
+                <h2 className="font-display text-[1.45rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink sm:text-[1.7rem] lg:text-[1.85rem]">
                   Our Story
                 </h2>
               </div>
@@ -408,10 +413,10 @@ export function AboutPage() {
 
           {wings.length > 0 ? (
             <section className="border-b border-hairline bg-canvas">
-              <div className={cn(SECTION_PAD, "py-12 lg:py-16")}>
+              <div className={cn(SECTION_PAD, "py-10 sm:py-12 lg:py-14")}>
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                   <div className="max-w-2xl">
-                    <h2 className="text-balance font-display text-3xl font-semibold leading-[1.08] tracking-[-0.025em] text-ink sm:text-4xl">
+                    <h2 className="text-balance font-display text-[1.45rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink sm:text-[1.7rem] lg:text-[1.85rem]">
                       {settings?.pillarsTitle?.trim() || "What We Do"}
                     </h2>
                     {settings?.pillarsIntro?.trim() ? (
@@ -445,8 +450,8 @@ export function AboutPage() {
 
           {roadmap.length > 0 ? (
             <section className="border-b border-hairline bg-canvas">
-              <div className={cn(SECTION_PAD, "py-12 lg:py-16")}>
-                <h2 className="font-display text-3xl font-semibold leading-[1.08] tracking-[-0.025em] text-ink sm:text-4xl">
+              <div className={cn(SECTION_PAD, "py-10 sm:py-12 lg:py-14")}>
+                <h2 className="font-display text-[1.45rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink sm:text-[1.7rem] lg:text-[1.85rem]">
                   Our Roadmap
                 </h2>
                 <div className="mt-8 grid gap-6 border-t border-hairline pt-7 sm:grid-cols-3">
@@ -467,8 +472,8 @@ export function AboutPage() {
           ) : null}
 
           <section className="border-b border-hairline bg-canvas-alt">
-            <div className={cn(SECTION_PAD, "py-12 lg:py-16")}>
-              <h2 className="text-balance font-display text-3xl font-semibold leading-[1.08] tracking-[-0.025em] text-ink sm:text-4xl">
+            <div className={cn(SECTION_PAD, "py-10 sm:py-12 lg:py-14")}>
+              <h2 className="text-balance font-display text-[1.45rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink sm:text-[1.7rem] lg:text-[1.85rem]">
                 Leadership &amp; Team
               </h2>
               {groupedLeaders.length === 0 ? (
@@ -504,8 +509,8 @@ export function AboutPage() {
             </div>
           </section>
 
-          <section className={cn(SECTION_PAD, "py-12 lg:py-16")}>
-            <h2 className="text-balance font-display text-3xl font-semibold leading-[1.08] tracking-[-0.025em] text-ink sm:text-4xl">
+          <section className={cn(SECTION_PAD, "py-10 sm:py-12 lg:py-14")}>
+            <h2 className="text-balance font-display text-[1.45rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink sm:text-[1.7rem] lg:text-[1.85rem]">
               Partners &amp; Collaborators
             </h2>
             {partners.length === 0 ? (
@@ -519,11 +524,11 @@ export function AboutPage() {
                 </p>
               </div>
             ) : (
-              <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {partners.map((partner) => (
-                  <PartnerCard key={partner.id} partner={partner} />
-                ))}
-              </div>
+              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
+        {partners.map((partner) => (
+          <PartnerCard key={partner.id} partner={partner} />
+        ))}
+      </div>
             )}
           </section>
         </main>
