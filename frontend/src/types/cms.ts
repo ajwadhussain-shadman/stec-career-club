@@ -85,14 +85,18 @@ export interface SiteContent {
  footerTagline: string;
  disambiguationLine: string;
  foundingDate: string;
+ foundingDateLabel?: string;
  updatedAt?: string | null;
 }
 
 export type MediaSection = "banner" | "campus" | "gallery";
 
+export type MediaType = "image" | "video";
+
 export interface MediaItem {
  id: string;
  section: MediaSection;
+ mediaType: MediaType;
  title: string;
  description: string;
  altText: string;
@@ -101,6 +105,12 @@ export interface MediaItem {
  /** Delivery-time optimized URLs: f_auto/q_auto + 1600 / 1000 / 400 px limits. */
  urls: ImageUrls;
  fitMode: "cover" | "contain";
+ posterUrl: string | null;
+ mimeType: string | null;
+ sizeBytes: number | null;
+ durationSec: number | null;
+ width: number | null;
+ height: number | null;
  order: number;
  isActive: boolean;
  createdAt: string | null;

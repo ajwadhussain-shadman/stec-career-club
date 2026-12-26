@@ -211,3 +211,69 @@ export const mediaReorderSchema = z.strictObject({
   section: mediaSectionSchema,
   orderedIds: z.array(objectIdStringSchema).min(1).max(300),
 });
+
+const MAX_VIDEO_BYTES = 30 * 1024 * 1024;
+
+function isCloudinaryVideoUrlShape(value: string): boolean {
+  if (!/^https:\/\//i.test(value)) return false;
+  try {
+    const url = new URL(value);
+    return (
+      url.protocol === "https:" &&
+      url.hostname === "res.cloudinary.com" &&
+      /^\/[^/]+\/video\/upload\/.+/i.test(url.pathname)
+    );
+  } catch {
+    return false;
+  }
+}
+
+export const mediaSignUploadSchema = z
+  .strictObject({
+    section: mediaSectionSchema,
+    resourceType: z.enum(["image", "video"]),
+  })
+  .refine((value) => value.resourceType === "image" || value.section === "banner", {
+    message: "Video uploads are only supported for hero banners.",
+    path: ["resourceType"],
+  });
+
+export const mediaRegisterVideoSchema = z.strictObject({
+  section: z.literal("banner"),
+  url: z
+    .string()
+    .trim()
+    .min(1)
+    .max(1000)
+    .refine(isCloudinaryVideoUrlShape, "Use a valid HTTPS Cloudinary video URL."),
+  publicId: z.string().trim().min(1).max(500),
+  title: z.string().trim().max(160).optional(),
+  fitMode: mediaFitModeSchema.default("cover"),
+  order: z.number().int().min(0).max(9999).optional(),
+  width: z.number().int().positive().max(20000),
+  height: z.number().int().positive().max(20000),
+  durationSec: z.number().finite().min(0).max(7200),
+  mimeType: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .refine(
+      (value) => value === "video/mp4" || value === "video/webm",
+      "Use an MP4 or WebM video.",
+    ),
+  sizeBytes: z.number().int().positive().max(MAX_VIDEO_BYTES),
+  posterUrl: z
+    .union([
+      z.literal(""),
+      z
+        .string()
+        .trim()
+        .max(1000)
+        .refine(
+          (value) => /^https:\/\/[^\s]+$/i.test(value),
+          "posterUrl must be an HTTPS URL.",
+        ),
+    ])
+    .nullable()
+    .optional(),
+});

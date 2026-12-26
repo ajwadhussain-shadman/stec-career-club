@@ -11,6 +11,11 @@ import { ApiError } from "./http.js";
 /** Cloudinary Free plan allows up to 10 MB per image. */
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 
+/** Hero video banners are uploaded directly from the browser; keep videos under 30 MB. */
+export const MAX_VIDEO_BYTES = 30 * 1024 * 1024;
+
+export const ALLOWED_VIDEO_MIME_TYPES = ["video/mp4", "video/webm"] as const;
+
 export const CLOUDINARY_IMAGE_EXTENSIONS = [
   ".jpg",
   ".jpeg",
@@ -256,17 +261,54 @@ export async function uploadImage(
   return uploadBufferToCloudinary(file.buffer, subfolder);
 }
 
+export interface DirectUploadSignature {
+  cloudName: string;
+  apiKey: string;
+  timestamp: number;
+  signature: string;
+  folder: string;
+  resourceType: "image" | "video";
+}
+
+/**
+ * Creates short-lived signed parameters for direct browser-to-Cloudinary
+ * uploads. The API secret is only used to compute the signature and is never
+ * returned to the client.
+ */
+export function createDirectUploadSignature(
+  folder: string,
+  resourceType: "image" | "video",
+): DirectUploadSignature {
+  ensureCloudinaryConfigured();
+  const timestamp = Math.floor(Date.now() / 1000);
+  const signature = cloudinary.utils.api_sign_request(
+    { folder, timestamp },
+    env.CLOUDINARY_API_SECRET.trim(),
+  );
+  return {
+    cloudName: env.CLOUDINARY_CLOUD_NAME.trim(),
+    apiKey: env.CLOUDINARY_API_KEY.trim(),
+    timestamp,
+    signature,
+    folder,
+    resourceType,
+  };
+}
+
 /**
  * Deletes an asset from Cloudinary. Never throws: returns true when the asset
  * was removed or already absent, false when cleanup should be retried later.
  */
-export async function deleteCloudinaryAsset(publicId: string): Promise<boolean> {
+export async function deleteCloudinaryAsset(
+  publicId: string,
+  resourceType: "image" | "video" = "image",
+): Promise<boolean> {
   if (!publicId || !isCloudinaryConfigured()) return false;
 
   try {
     ensureCloudinaryConfigured();
     const result: unknown = await cloudinary.uploader.destroy(publicId, {
-      resource_type: "image",
+      resource_type: resourceType,
       invalidate: true,
     });
     const outcome =
@@ -327,6 +369,62 @@ export function buildDeliveryVariants(secureUrl: string): ImageVariantUrls {
     portrait: buildDeliveryUrl(secureUrl, "portrait"),
     thumb: buildDeliveryUrl(secureUrl, "thumb"),
   };
+}
+
+/**
+ * True only for an HTTPS Cloudinary URL from the configured cloud account.
+ * Used before accepting a browser-registered asset URL.
+ */
+export function isOwnCloudinaryUrl(value: string): boolean {
+  const cloudName = env.CLOUDINARY_CLOUD_NAME.trim();
+  if (!cloudName) return false;
+  try {
+    const url = new URL(value);
+    return (
+      url.protocol === "https:" &&
+      url.hostname === "res.cloudinary.com" &&
+      url.pathname.startsWith(`/${cloudName}/`)
+    );
+  } catch {
+    return false;
+  }
+}
+
+/** True only for a Cloudinary video delivery URL from the configured account. */
+export function isOwnCloudinaryVideoUrl(value: string): boolean {
+  if (!isOwnCloudinaryUrl(value)) return false;
+  try {
+    const url = new URL(value);
+    const cloudName = env.CLOUDINARY_CLOUD_NAME.trim();
+    return url.pathname.startsWith(`/${cloudName}/video/upload/`);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Derives a first-frame JPG poster URL from a Cloudinary video URL using
+ * `so_0`, replacing any existing extension cleanly.
+ */
+export function deriveCloudinaryVideoPosterUrl(videoUrl: string): string {
+  if (!isOwnCloudinaryVideoUrl(videoUrl)) return "";
+  const cloudName = env.CLOUDINARY_CLOUD_NAME.trim();
+  const marker = `/${cloudName}/video/upload/`;
+  try {
+    const url = new URL(videoUrl);
+    if (!url.pathname.startsWith(marker)) return "";
+    const rest = url.pathname
+      .slice(marker.length)
+      .replace(/^\/+/, "")
+      .replace(/\.[a-z0-9]+$/i, "");
+    if (!rest) return "";
+    url.pathname = `${marker}so_0/${rest}.jpg`;
+    url.search = "";
+    url.hash = "";
+    return url.toString();
+  } catch {
+    return "";
+  }
 }
 
 /**

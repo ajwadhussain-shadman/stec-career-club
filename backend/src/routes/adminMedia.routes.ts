@@ -1,4 +1,5 @@
 import { Router, type Request } from "express";
+import { getCloudinaryFolderRoot } from "../config/env.js";
 import { adminOf, reorderCollection } from "../lib/adminOps.js";
 import { AUDIT, writeAuditLog } from "../lib/audit.js";
 import {
@@ -6,7 +7,11 @@ import {
   serializeMediaAsset,
 } from "../lib/cms.js";
 import {
+  createDirectUploadSignature,
   deleteCloudinaryAsset,
+  deriveCloudinaryVideoPosterUrl,
+  isOwnCloudinaryUrl,
+  isOwnCloudinaryVideoUrl,
   uploadImage,
   type StoredImage,
 } from "../lib/cloudinary.js";
@@ -21,7 +26,9 @@ import {
 } from "../models/MediaAsset.js";
 import {
   mediaListQuerySchema,
+  mediaRegisterVideoSchema,
   mediaReorderSchema,
+  mediaSignUploadSchema,
   mediaUpdateSchema,
   mediaUploadMetaSchema,
 } from "../validators/cms.validators.js";
@@ -47,6 +54,87 @@ async function findMediaOr404(id: string) {
 async function destroyMany(publicIds: string[]): Promise<void> {
   await Promise.all(publicIds.map((publicId) => deleteCloudinaryAsset(publicId)));
 }
+
+/* ----------------------- Direct upload signatures ------------------------ */
+
+adminMediaRouter.post("/sign-upload", requireCloudinary, async (req, res) => {
+  const body = parseOrThrow(mediaSignUploadSchema, req.body ?? {});
+  const folder = `${getCloudinaryFolderRoot()}/${mediaFolderForSection(body.section)}`;
+  const signed = createDirectUploadSignature(folder, body.resourceType);
+  res.status(200).json(signed);
+});
+
+/* --------------------------- Register video ------------------------------ */
+
+adminMediaRouter.post("/register-video", async (req, res) => {
+  const meta = parseOrThrow(mediaRegisterVideoSchema, req.body ?? {});
+  if (!isOwnCloudinaryVideoUrl(meta.url)) {
+    throw new ApiError(
+      400,
+      "INVALID_VIDEO_URL",
+      "Use an HTTPS Cloudinary video URL from this site's Cloudinary account.",
+    );
+  }
+
+  const suppliedPoster = (meta.posterUrl ?? "").trim();
+  if (suppliedPoster && !isOwnCloudinaryUrl(suppliedPoster)) {
+    throw new ApiError(
+      400,
+      "INVALID_POSTER_URL",
+      "posterUrl must be an HTTPS Cloudinary URL from this site's Cloudinary account.",
+    );
+  }
+  const posterUrl =
+    suppliedPoster || deriveCloudinaryVideoPosterUrl(meta.url);
+  if (!posterUrl) {
+    throw new ApiError(
+      400,
+      "INVALID_VIDEO_URL",
+      "Could not derive a poster image from this video URL.",
+    );
+  }
+
+  let order = meta.order;
+  if (order === undefined) {
+    const last = await MediaAssetModel.findOne({ section: "banner" })
+      .sort({ order: -1 })
+      .select("order")
+      .lean();
+    order = (last?.order ?? -1) + 1;
+  }
+
+  const doc = await MediaAssetModel.create({
+    section: "banner",
+    mediaType: "video",
+    title: meta.title ?? "",
+    description: "",
+    altText: meta.title ?? "",
+    url: meta.url,
+    publicId: meta.publicId,
+    fitMode: meta.fitMode ?? "cover",
+    posterUrl,
+    mimeType: meta.mimeType,
+    sizeBytes: meta.sizeBytes,
+    durationSec: meta.durationSec,
+    width: meta.width,
+    height: meta.height,
+    order,
+    isActive: true,
+  });
+
+  const actor = adminOf(res);
+  await writeAuditLog({
+    actor,
+    action: AUDIT.MEDIA_UPLOADED,
+    targetEntity: "MediaAsset",
+    targetId: String(doc._id),
+    summary: `Uploaded video banner "${doc.title || String(doc._id)}" to banner.`,
+  });
+
+  res.status(201).json({
+    item: serializeMediaAsset(asShape(doc.toObject()), { admin: true }),
+  });
+});
 
 /* --------------------------------- List ---------------------------------- */
 
@@ -87,6 +175,7 @@ adminMediaRouter.post(
       for (const asset of uploaded) {
         const doc = await MediaAssetModel.create({
           section: meta.section,
+          mediaType: "image",
           title: meta.title ?? "",
           description: meta.description ?? "",
           altText: meta.altText ?? "",
@@ -157,8 +246,19 @@ adminMediaRouter.patch(
     const uploaded = await uploadImage(file, mediaFolderForSection(doc.section));
 
     const altFromBody = typeof req.body?.altText === "string" ? req.body.altText.trim().slice(0, 300) : undefined;
-    const update: Record<string, unknown> = { url: uploaded.url, publicId: uploaded.publicId };
+    const update: Record<string, unknown> = {
+      url: uploaded.url,
+      publicId: uploaded.publicId,
+      mediaType: "image",
+      posterUrl: null,
+      mimeType: null,
+      sizeBytes: null,
+      durationSec: null,
+      width: null,
+      height: null,
+    };
     if (altFromBody !== undefined) update.altText = altFromBody;
+    const previousResourceType = doc.mediaType === "video" ? "video" : "image";
 
     let updated;
     try {
@@ -171,7 +271,9 @@ adminMediaRouter.patch(
       await deleteCloudinaryAsset(uploaded.publicId);
       throw new ApiError(404, "MEDIA_NOT_FOUND", "Media item not found.");
     }
-    if (oldPublicId && oldPublicId !== uploaded.publicId) await deleteCloudinaryAsset(oldPublicId);
+    if (oldPublicId && oldPublicId !== uploaded.publicId) {
+      await deleteCloudinaryAsset(oldPublicId, previousResourceType);
+    }
 
     const actor = adminOf(res);
     await writeAuditLog({
@@ -210,7 +312,10 @@ adminMediaRouter.delete("/:id", async (req, res) => {
   const id = assertValidObjectId(String(req.params.id ?? ""), "media id");
   const doc = await MediaAssetModel.findByIdAndDelete(id);
   if (!doc) throw new ApiError(404, "MEDIA_NOT_FOUND", "Media item not found.");
-  const assetDeleted = await deleteCloudinaryAsset(doc.publicId);
+  const assetDeleted = await deleteCloudinaryAsset(
+    doc.publicId,
+    doc.mediaType === "video" ? "video" : "image",
+  );
 
   const actor = adminOf(res);
   await writeAuditLog({

@@ -94,10 +94,26 @@ export function serializeImage(
  * Stored non-empty values always win, so existing saved content is untouched.
  */
 const DEFAULT_PILLARS = [
-  { name: "Career Readiness", description: "CV clinics, LinkedIn audits, and mock interviews that make you ready for recruiters.", order: 0 },
-  { name: "Skill Workshops", description: "Practical Excel, presentation, communication, and textile technology sessions.", order: 1 },
-  { name: "Industry Bridge", description: "Factory tours, guest talks, and connections with textile professionals.", order: 2 },
-  { name: "Student Hub", description: "Cohort class routines, off-day updates, and a curated Google Drive study library.", order: 3 },
+  {
+    name: "Career Workshops & CV Clinics",
+    description: "Hands-on CV, interview, and career readiness sessions.",
+    order: 0,
+  },
+  {
+    name: "Factory Visits & Industry Exposure",
+    description: "Mill visits, guest talks, and direct links with textile professionals.",
+    order: 1,
+  },
+  {
+    name: "Mentoring & Alumni Links",
+    description: "Guidance from seniors, alumni, and industry mentors.",
+    order: 2,
+  },
+  {
+    name: "Batch Updates & Study Resources",
+    description: "Class routines, notices, notes, and exam resources in one place.",
+    order: 3,
+  },
 ];
 
 const DEFAULT_ROADMAP = [
@@ -105,6 +121,35 @@ const DEFAULT_ROADMAP = [
   { stage: "STEP 02", title: "Skill Building", description: "Workshops, CV clinics, and peer practice circles.", order: 1 },
   { stage: "STEP 03", title: "Industry Exposure", description: "Mill visits, guest talks, and the first career fair.", order: 2 },
 ];
+
+const MONTH_NAMES = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+/** Canonical club founding date stored as ISO YYYY-MM-DD in SiteContent. */
+export const DEFAULT_FOUNDING_DATE = "2026-03-05";
+
+/** Human-readable founding date used by API consumers and public pages. */
+export function formatFoundingDateLabel(value: string): string {
+  const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
+  if (!iso) return value.trim();
+  const year = Number(iso[1]);
+  const month = Number(iso[2]);
+  const day = Number(iso[3]);
+  if (month < 1 || month > 12 || day < 1 || day > 31) return value.trim();
+  return `${day} ${MONTH_NAMES[month - 1]} ${year}`;
+}
 
 const DEFAULT_SITE_COPY = {
   heroEyebrow: "Sylhet Textile Engineering College",
@@ -176,6 +221,8 @@ export function serializeSiteContent(doc: SiteContentShape | null | undefined) {
     }));
   const pipeline = storedPipeline.length > 0 ? storedPipeline : DEFAULT_ROADMAP;
 
+  const foundingDate = textOrDefault(doc?.foundingDate, DEFAULT_FOUNDING_DATE);
+
   return {
     heroEyebrow: defaulted("heroEyebrow"),
     heroHeadline: defaulted("heroHeadline"),
@@ -236,7 +283,8 @@ export function serializeSiteContent(doc: SiteContentShape | null | undefined) {
     },
     footerTagline: defaulted("footerTagline"),
     disambiguationLine: defaulted("disambiguationLine"),
-    foundingDate: doc?.foundingDate ?? "",
+    foundingDate,
+    foundingDateLabel: formatFoundingDateLabel(foundingDate),
     updatedAt: toIso(doc?.updatedAt),
   };
 }
@@ -249,14 +297,22 @@ export function serializeMediaAsset(
   doc: MediaAssetShape,
   options: { admin?: boolean } = {},
 ) {
+  const mediaType = doc.mediaType === "video" ? "video" : "image";
   return {
     id: idOf(doc),
     section: doc.section,
+    mediaType,
     title: doc.title,
     description: doc.description,
     altText: doc.altText,
     url: doc.url,
     urls: buildDeliveryVariants(doc.url),
+    posterUrl: doc.posterUrl ?? null,
+    mimeType: doc.mimeType ?? null,
+    sizeBytes: doc.sizeBytes ?? null,
+    durationSec: doc.durationSec ?? null,
+    width: doc.width ?? null,
+    height: doc.height ?? null,
     fitMode: doc.fitMode === "contain" ? "contain" : "cover",
     order: doc.order,
     isActive: doc.isActive,
