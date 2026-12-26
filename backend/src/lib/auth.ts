@@ -5,6 +5,7 @@ import {
   getSeedAdminEmail,
   isAuthSecretUsable,
   isMongoUriUsable,
+  isProductionRuntime,
   trustedOrigins,
 } from "../config/env.js";
 import { AUDIT, writeAuditLog } from "./audit.js";
@@ -27,7 +28,7 @@ const DEV_ONLY_AUTH_SECRET =
 function resolveAuthSecret(): string {
   if (isAuthSecretUsable()) return env.BETTER_AUTH_SECRET.trim();
 
-  if (env.NODE_ENV === "production") {
+  if (isProductionRuntime()) {
     throw new Error(
       "BETTER_AUTH_SECRET must be set to a 32+ character high-entropy value in production. Generate one with `openssl rand -base64 32`.",
     );
@@ -116,7 +117,7 @@ function createAuth() {
     rateLimit: {
       // Better Auth defaults to enabled only in production; keep local dev
       // friction-free and set explicit production limits for auth endpoints.
-      enabled: env.NODE_ENV === "production",
+      enabled: isProductionRuntime(),
       window: 60,
       max: 100,
       customRules: {

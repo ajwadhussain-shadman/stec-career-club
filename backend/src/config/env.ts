@@ -105,6 +105,19 @@ export function looksLikePlaceholder(value: string): boolean {
   return text === "" || PLACEHOLDER_PATTERN.test(text);
 }
 
+/**
+ * True in production builds/runtimes. Vercel can carry a copied
+ * NODE_ENV=development env var, so a production deployment is also detected
+ * through Vercel's own VERCEL_ENV=production flag. This keeps reset-link logs
+ * off, rate limiting on, and auth-secret enforcement active in production.
+ */
+export function isProductionRuntime(): boolean {
+  return (
+    env.NODE_ENV === "production" ||
+    process.env.VERCEL_ENV === "production"
+  );
+}
+
 export function isMongoUriUsable(uri: string = env.MONGODB_URI): boolean {
   return !looksLikePlaceholder(uri) && MONGODB_URI_PATTERN.test(uri.trim());
 }
@@ -275,7 +288,7 @@ export function getSetupIssues(): SetupIssue[] {
     }
   }
 
-  if (env.NODE_ENV === "production") {
+  if (isProductionRuntime()) {
     const isLocal = (url: string) =>
       /^https?:\/\/(localhost|127\.0\.0\.1)/i.test(url);
     if (isLocal(env.BETTER_AUTH_URL)) {

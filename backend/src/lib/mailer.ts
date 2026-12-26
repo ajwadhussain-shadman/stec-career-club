@@ -2,6 +2,7 @@ import nodemailer from "nodemailer";
 import {
   env,
   getMailFrom,
+  isProductionRuntime,
   isResendConfigured,
   isSmtpConfigured,
   isSmtpSecure,
@@ -204,7 +205,7 @@ export async function sendPasswordResetEmail(
     return;
   }
 
-  if (env.NODE_ENV === "production") {
+  if (isProductionRuntime()) {
     console.error(
       "[mail] Email provider not configured; cannot deliver reset email",
     );
