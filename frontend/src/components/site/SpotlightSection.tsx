@@ -135,10 +135,10 @@ function SpotlightStats({
 }
 
 /**
- * Full-bleed navy spotlight for the Admin's highlighted event
+ * Crisp white editorial spotlight for the Admin's highlighted event
  * (isFeaturedOnHome) or nearest upcoming event server-side. Falls back to a
- * founding chapter bar with the club's focus pillars when no event is picked.
- * "By the numbers" follows on the full-width surface band below.
+ * founding chapter band with the club's focus pillars when no event is picked.
+ * "By the numbers" follows on the full-width #FAF9F6 band below.
  */
 export function SpotlightSection({
  event,
@@ -176,13 +176,13 @@ export function SpotlightSection({
   return (
    <section
     id="spotlight"
-    className="scroll-mt-20 border-b border-hairline bg-canvas-alt"
+    className="scroll-mt-20 border-b border-[#E5E3DC] bg-white"
    >
-    <div className="w-full bg-[#0F213D] text-canvas">
+    <div className="w-full bg-white text-[#14294B]">
      <div className="relative h-[2px] overflow-hidden">
-      <AssembleSeam accent="light" delay={0} />
+      <AssembleSeam accent="#14294B" delay={0} />
       <AssembleSweep
-       tone="dark"
+       tone="light"
        delay={180}
        className="absolute inset-x-0 top-0"
       />
@@ -193,16 +193,16 @@ export function SpotlightSection({
         direction="left"
         delay={80}
         brackets
-        bracketTone="teal"
+        bracketTone="navy"
         className="min-w-0 lg:col-span-7"
        >
-        <p className="text-[13px] text-white/75">
+        <p className="text-[13px] text-[#5B6472]">
          Founding Chapter · Est. {foundingLabel}
         </p>
-        <h2 className="mt-3 text-balance font-display text-[clamp(1.65rem,2.8vw,2.35rem)] font-semibold leading-[1.08] tracking-[-0.025em] text-white">
+        <h2 className="mt-3 text-balance font-display text-[clamp(1.65rem,2.8vw,2.35rem)] font-semibold leading-[1.08] tracking-[-0.025em] text-[#14294B]">
          The first chapter is open. Help us build it.
         </h2>
-        <p className="mt-3.5 max-w-[46ch] text-[14.5px] leading-[1.6] text-white/80">
+        <p className="mt-3.5 max-w-[46ch] text-[14.5px] leading-[1.6] text-[#4B5563]">
          Join the founding team, or send us a workshop, factory visit, or career
          clinic idea for the upcoming semester.
         </p>
@@ -210,7 +210,7 @@ export function SpotlightSection({
         <div className="mt-6 flex flex-wrap items-center gap-3">
          <Link
           href="/join"
-          className="group inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-white px-4 text-[13.5px] font-medium text-[#14294B] transition-colors hover:bg-white/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="group inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-[#14294B] px-4 text-[13.5px] font-medium text-white transition-colors hover:bg-[#0F213D] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14294B]"
          >
           Join the Club
           <span
@@ -222,7 +222,7 @@ export function SpotlightSection({
          </Link>
          <a
           href="#contact"
-          className="inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-white/30 px-4 text-[13.5px] font-medium text-white transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-[#D5D1C8] bg-[#FAF9F6] px-4 text-[13.5px] font-medium text-[#14294B] transition-colors hover:bg-[#F1F0EC] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14294B]"
          >
           Contact the Club
          </a>
@@ -231,7 +231,7 @@ export function SpotlightSection({
         {isAdmin ? (
          <Link
           href="/admin/content?section=events"
-          className="mt-4 inline-block text-[12px] text-white/60 underline underline-offset-4 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+          className="mt-4 inline-block text-[12px] text-[#5B6472] underline underline-offset-4 transition-colors hover:text-[#14294B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#14294B]"
          >
           Pick a featured event →
          </Link>
@@ -260,13 +260,13 @@ export function SpotlightSection({
  return (
   <section
    id="spotlight"
-   className="scroll-mt-20 border-b border-hairline bg-canvas-alt"
+   className="scroll-mt-20 border-b border-[#E5E3DC] bg-white"
   >
-   <div className="w-full bg-[#0F213D] text-canvas">
+   <div className="w-full bg-white text-[#14294B]">
     <div className="relative h-[2px] overflow-hidden">
-     <AssembleSeam accent="light" delay={0} />
+     <AssembleSeam accent="#14294B" delay={0} />
      <AssembleSweep
-      tone="dark"
+      tone="light"
       delay={180}
       className="absolute inset-x-0 top-0"
      />
@@ -277,40 +277,40 @@ export function SpotlightSection({
        direction="left"
        delay={80}
        brackets
-       bracketTone="teal"
+       bracketTone="navy"
        className="min-w-0 lg:col-span-7"
       >
-       <p className="text-[13px] text-white/75">
+       <p className="text-[13px] text-[#5B6472]">
         {categoryLabel}
         {dateLabel ? ` · ${dateLabel}` : ""}
        </p>
 
-       <h2 className="mt-3 text-balance font-display text-[clamp(1.65rem,2.8vw,2.35rem)] font-semibold leading-[1.08] tracking-[-0.025em] text-white">
+       <h2 className="mt-3 text-balance font-display text-[clamp(1.65rem,2.8vw,2.35rem)] font-semibold leading-[1.08] tracking-[-0.025em] text-[#14294B]">
         <Link
          href={`/events/${event.slug}`}
-         className="transition-colors hover:text-white/85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+         className="transition-colors hover:text-[#0F213D] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#14294B]"
         >
          {event.title}
         </Link>
        </h2>
 
        {event.shortSummary.trim() ? (
-        <p className="mt-3.5 line-clamp-2 max-w-[46ch] text-[14.5px] leading-[1.6] text-white/80">
+        <p className="mt-3.5 line-clamp-2 max-w-[46ch] text-[14.5px] leading-[1.6] text-[#4B5563]">
          {event.shortSummary}
         </p>
        ) : null}
 
-       <dl className="mt-5 grid gap-3 border-t border-white/10 pt-4 text-[12.5px] text-white/70 sm:grid-cols-2">
+       <dl className="mt-5 grid gap-3 border-t border-[#E5E3DC] pt-4 text-[12.5px] text-[#5B6472] sm:grid-cols-2">
         <div>
-         <dt className="text-white/50">Time</dt>
-         <dd className="mt-1 text-[13px] leading-5 text-white/90 tabular-nums">
+         <dt className="text-[#5B6472]">Time</dt>
+         <dd className="mt-1 text-[13px] leading-5 text-[#14294B] tabular-nums">
           {rangeLabel}
          </dd>
         </div>
         {event.venue.trim() ? (
          <div>
-          <dt className="text-white/50">Venue</dt>
-          <dd className="mt-1 text-[13px] leading-5 text-white/90">
+          <dt className="text-[#5B6472]">Venue</dt>
+          <dd className="mt-1 text-[13px] leading-5 text-[#14294B]">
            {event.venue}
           </dd>
          </div>
@@ -320,7 +320,7 @@ export function SpotlightSection({
        <div className="mt-6 flex flex-wrap items-center gap-3">
         <Link
          href={`/events/${event.slug}`}
-         className="group inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-white px-4 text-[13.5px] font-medium text-[#14294B] transition-colors hover:bg-white/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+         className="group inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-[#14294B] px-4 text-[13.5px] font-medium text-white transition-colors hover:bg-[#0F213D] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14294B]"
         >
          View Event
          <span
@@ -332,7 +332,7 @@ export function SpotlightSection({
         </Link>
         <Link
          href="/events"
-         className="inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-white/30 px-4 text-[13.5px] font-medium text-white transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+         className="inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-[#D5D1C8] bg-[#FAF9F6] px-4 text-[13.5px] font-medium text-[#14294B] transition-colors hover:bg-[#F1F0EC] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14294B]"
         >
          See All Events
         </Link>
@@ -341,7 +341,7 @@ export function SpotlightSection({
 
       <Link
        href={`/events/${event.slug}`}
-       className="group relative block aspect-[16/10] overflow-hidden rounded-lg border border-white/15 bg-[#0B172A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white lg:col-span-5"
+       className="group relative block aspect-[16/10] overflow-hidden rounded-lg border border-[#E5E3DC] bg-[#FAF9F6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#14294B] lg:col-span-5"
        tabIndex={-1}
        aria-hidden
       >

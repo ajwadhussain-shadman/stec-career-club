@@ -11,20 +11,24 @@ export interface FoundingChapterPoint {
 
 const ACCENTS = [
  {
-  hex: "#EAB354",
-  tile: "border-[#EAB354]/35 bg-[#EAB354]/15 text-[#EAB354]",
+  hex: "#B45309",
+  bar: "bg-[#B45309]",
+  tile: "border-[#FDE68A] bg-[#FEF3C7] text-[#92400E]",
  },
  {
-  hex: "#2DD4BF",
-  tile: "border-[#2DD4BF]/35 bg-[#2DD4BF]/15 text-[#2DD4BF]",
+  hex: "#0F766E",
+  bar: "bg-[#0F766E]",
+  tile: "border-[#99F6E4] bg-[#CCFBF1] text-[#115E59]",
  },
  {
-  hex: "#60A5FA",
-  tile: "border-[#60A5FA]/35 bg-[#60A5FA]/15 text-[#60A5FA]",
+  hex: "#14294B",
+  bar: "bg-[#14294B]",
+  tile: "border-[#C7D4E5] bg-[#E8EEF6] text-[#14294B]",
  },
  {
-  hex: "#FB923C",
-  tile: "border-[#FB923C]/35 bg-[#FB923C]/15 text-[#FB923C]",
+  hex: "#C2410C",
+  bar: "bg-[#C2410C]",
+  tile: "border-[#FED7AA] bg-[#FFEDD5] text-[#9A3412]",
  },
 ] as const;
 
@@ -172,23 +176,25 @@ export function FoundingChapterPoints({
         ...(arrived && !reducedMotion ? { animationDelay: delay } : {}),
        }}
        className={cn(
-        "relative flex items-start gap-3 overflow-hidden rounded-md border border-white/10 border-l-[3px] px-4 py-3.5 transition-[background-color,border-color] duration-500 ease-out sm:px-5",
+        "relative flex items-start gap-3 overflow-hidden rounded-md border border-l-[3px] px-4 py-3.5 transition-[background-color,border-color] duration-500 ease-out sm:px-5",
         arrived
          ? reducedMotion
           ? "translate-x-0 opacity-100"
           : "ccs-point-enter"
          : "translate-x-5 opacity-0",
-        highlighted ? "bg-[#1A355C] border-white/20" : "bg-[#142A4A]/90",
+        highlighted
+         ? "border-[#14294B]/30 bg-white"
+         : "border-[#E5E3DC] bg-[#FAF9F6]",
        )}
       >
        <span
         aria-hidden
-        style={{
-         backgroundColor: accent.hex,
-         ...(arrived && !reducedMotion ? { animationDelay: delay } : {}),
-        }}
+        style={
+         arrived && !reducedMotion ? { animationDelay: delay } : undefined
+        }
         className={cn(
          "absolute inset-y-0 left-0 w-[3px] origin-top",
+         accent.bar,
          arrived
           ? reducedMotion
            ? "scale-y-100"
@@ -205,21 +211,11 @@ export function FoundingChapterPoints({
         {pad2(index + 1)}
        </span>
        <div className="min-w-0">
-        <p
-         className={cn(
-          "text-[14px] font-semibold leading-snug",
-          highlighted ? "text-white" : "text-[#F8FAFC]",
-         )}
-        >
+        <p className="text-[14px] font-semibold leading-snug text-[#14294B]">
          {item.name.trim()}
         </p>
         {item.description.trim() ? (
-         <p
-          className={cn(
-           "mt-0.5 line-clamp-1 text-[12.5px] leading-[1.45]",
-           highlighted ? "text-[#E2E8F0]" : "text-[#CBD5E1]",
-          )}
-         >
+         <p className="mt-0.5 line-clamp-1 text-[12.5px] leading-[1.45] text-[#4B5563]">
           {item.description.trim()}
          </p>
         ) : null}
@@ -229,11 +225,11 @@ export function FoundingChapterPoints({
     })}
    </ul>
 
-   <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-white/10 pt-3 text-[12.5px] text-slate-300">
+   <div className="mt-3 flex items-center justify-between gap-x-3 border-t border-[#E5E3DC] pt-3 text-[12.5px] text-[#5B6472]">
     <span>4 departments · Open to all batches</span>
     <Link
      href="/#focus"
-     className="group inline-flex items-center gap-1 font-medium text-[#EAB354] transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+     className="group inline-flex items-center gap-1 font-medium text-[#14294B] underline-offset-4 transition-colors hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#14294B]"
     >
      Explore Focus
      <span

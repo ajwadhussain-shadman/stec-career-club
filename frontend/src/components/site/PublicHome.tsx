@@ -413,7 +413,7 @@ export function PublicHome() {
           delay={360}
           immediate
           brackets
-          bracketTone="amber"
+          bracketTone="light"
           className="pointer-events-none absolute -inset-x-2 -inset-y-1.5 z-[1]"
          />
         </div>
@@ -792,7 +792,7 @@ export function PublicHome() {
           direction="left"
           delay={140}
           brackets
-          bracketTone="amber"
+          bracketTone="slate"
           className="flex"
          >
           <article className="flex h-full w-full flex-col rounded-2xl bg-navy p-5 text-canvas sm:p-6">

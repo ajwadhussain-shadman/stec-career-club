@@ -17,7 +17,7 @@ import {
 } from "@/config/site";
 import { cn } from "@/lib/cn";
 
-const VIEWPORT_MIN_VISIBLE_PX = 24;
+const REVEAL_RATIO = 0.12;
 
 type RevealAttrs = {
  "data-assemble-ready": "true" | "false";
@@ -37,7 +37,7 @@ function delayStyle(delay: number, style?: CSSProperties): CSSProperties {
 
 /**
  * Shared viewport trigger for the suit-assemble primitives.
- * - threshold 0.05, rootMargin "0px 0px -24px 0px", fires once.
+ * - threshold 0.12, rootMargin "0px 0px -24px 0px", fires once.
  * - Reveals immediately for above-the-fold/already-scrolled elements.
  * - Locks final state with zero motion when IntersectionObserver is missing or
  *   prefers-reduced-motion is active.
@@ -73,11 +73,13 @@ export function useAssembleReveal<T extends HTMLElement = HTMLDivElement>(
 
   const revealIfInView = () => {
    const rect = node.getBoundingClientRect();
-   // Reveal inside viewport, above it, or already scrolled past (fast jumps).
-   if (
-    rect.top < window.innerHeight - VIEWPORT_MIN_VISIBLE_PX ||
-    rect.bottom <= 0
-   ) {
+   // Reveal once 12% is visible, or when above/already scrolled past (fast jumps).
+   if (rect.bottom <= 0 || rect.top < 0) {
+    setReady(true);
+    return true;
+   }
+   const visible = Math.min(rect.bottom, window.innerHeight) - rect.top;
+   if (visible >= Math.max(1, rect.height * REVEAL_RATIO)) {
     setReady(true);
     return true;
    }
@@ -98,7 +100,7 @@ export function useAssembleReveal<T extends HTMLElement = HTMLDivElement>(
      observer.disconnect();
     }
    },
-   { threshold: 0.05, rootMargin: "0px 0px -24px 0px" },
+   { threshold: REVEAL_RATIO, rootMargin: "0px 0px -24px 0px" },
   );
   observer.observe(node);
 

@@ -300,7 +300,7 @@ body {
 @keyframes ccs-plate-left {
   from {
     opacity: 0;
-    transform: translate3d(-28px, 0, 0) scale(0.975);
+    transform: translate3d(-36px, 0, 0) scale(0.96);
   }
   to {
     opacity: 1;
@@ -311,7 +311,7 @@ body {
 @keyframes ccs-plate-right {
   from {
     opacity: 0;
-    transform: translate3d(28px, 0, 0) scale(0.975);
+    transform: translate3d(36px, 0, 0) scale(0.96);
   }
   to {
     opacity: 1;
@@ -322,7 +322,7 @@ body {
 @keyframes ccs-plate-top {
   from {
     opacity: 0;
-    transform: translate3d(0, -24px, 0) scale(0.975);
+    transform: translate3d(0, -32px, 0) scale(0.96);
   }
   to {
     opacity: 1;
@@ -333,7 +333,7 @@ body {
 @keyframes ccs-plate-bottom {
   from {
     opacity: 0;
-    transform: translate3d(0, 24px, 0) scale(0.975);
+    transform: translate3d(0, 32px, 0) scale(0.96);
   }
   to {
     opacity: 1;
@@ -344,7 +344,7 @@ body {
 @keyframes ccs-plate-center {
   from {
     opacity: 0;
-    transform: scale(0.975);
+    transform: scale(0.96);
   }
   to {
     opacity: 1;
@@ -355,7 +355,7 @@ body {
 @keyframes ccs-plate-clip-left {
   from {
     opacity: 0;
-    transform: translate3d(-24px, 0, 0) scale(0.975);
+    transform: translate3d(-32px, 0, 0) scale(0.96);
     clip-path: inset(0 100% 0 0);
   }
   to {
@@ -373,27 +373,27 @@ body {
 }
 
 .ccs-assemble-left {
-  transform: translate3d(-28px, 0, 0) scale(0.975);
+  transform: translate3d(-36px, 0, 0) scale(0.96);
 }
 
 .ccs-assemble-right {
-  transform: translate3d(28px, 0, 0) scale(0.975);
+  transform: translate3d(36px, 0, 0) scale(0.96);
 }
 
 .ccs-assemble-top {
-  transform: translate3d(0, -24px, 0) scale(0.975);
+  transform: translate3d(0, -32px, 0) scale(0.96);
 }
 
 .ccs-assemble-bottom {
-  transform: translate3d(0, 24px, 0) scale(0.975);
+  transform: translate3d(0, 32px, 0) scale(0.96);
 }
 
 .ccs-assemble-center {
-  transform: scale(0.975);
+  transform: scale(0.96);
 }
 
 .ccs-assemble-plate[data-assemble-ready="true"][data-assemble-motion="on"] {
-  animation-duration: 520ms;
+  animation-duration: 680ms;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   animation-delay: var(--ccs-delay);
   animation-fill-mode: both;
@@ -489,7 +489,7 @@ body {
 }
 
 .ccs-bracket-navy {
-  --ccs-bracket-color: rgba(20, 41, 75, 0.62);
+  --ccs-bracket-color: rgba(20, 41, 75, 0.55);
 }
 
 .ccs-bracket-slate {
@@ -505,13 +505,13 @@ body {
 }
 
 .ccs-bracket-light {
-  --ccs-bracket-color: rgba(255, 255, 255, 0.42);
+  --ccs-bracket-color: rgba(255, 255, 255, 0.55);
 }
 
 .ccs-assemble-plate[data-assemble-ready="true"][data-assemble-motion="on"]
   .ccs-assemble-bracket {
-  animation: ccs-bracket-lock 560ms cubic-bezier(0.22, 1, 0.36, 1)
-    calc(var(--ccs-delay) + 80ms) both;
+  animation: ccs-bracket-lock 600ms cubic-bezier(0.22, 1, 0.36, 1)
+    var(--ccs-delay) both;
 }
 
 /* Architectural seams */
@@ -551,7 +551,7 @@ body {
 }
 
 .ccs-assemble-seam[data-assemble-ready="true"][data-assemble-motion="on"] {
-  animation: ccs-seam-draw 620ms cubic-bezier(0.22, 1, 0.36, 1)
+  animation: ccs-seam-draw 680ms cubic-bezier(0.22, 1, 0.36, 1)
     var(--ccs-delay) both;
 }
 
@@ -612,7 +612,7 @@ body {
 @keyframes ccs-chassis-left {
   from {
     opacity: 0;
-    transform: translate3d(-28px, 0, 0) scale(0.978);
+    transform: translate3d(-32px, 0, 0) scale(0.96);
   }
   to {
     opacity: 1;
@@ -623,7 +623,7 @@ body {
 @keyframes ccs-chassis-right {
   from {
     opacity: 0;
-    transform: translate3d(28px, 0, 0) scale(0.978);
+    transform: translate3d(32px, 0, 0) scale(0.96);
   }
   to {
     opacity: 1;
@@ -634,7 +634,7 @@ body {
 @keyframes ccs-chassis-top {
   from {
     opacity: 0;
-    transform: translate3d(0, -20px, 0) scale(0.978);
+    transform: translate3d(0, -24px, 0) scale(0.96);
   }
   to {
     opacity: 1;
@@ -645,7 +645,7 @@ body {
 @keyframes ccs-chassis-bottom {
   from {
     opacity: 0;
-    transform: translate3d(0, 20px, 0) scale(0.978);
+    transform: translate3d(0, 24px, 0) scale(0.96);
   }
   to {
     opacity: 1;
@@ -695,24 +695,24 @@ body {
 }
 
 .ccs-chassis-plate--left {
-  transform: translate3d(-28px, 0, 0) scale(0.978);
+  transform: translate3d(-32px, 0, 0) scale(0.96);
 }
 
 .ccs-chassis-plate--right {
-  transform: translate3d(28px, 0, 0) scale(0.978);
+  transform: translate3d(32px, 0, 0) scale(0.96);
 }
 
 .ccs-chassis-plate--top {
-  transform: translate3d(0, -20px, 0) scale(0.978);
+  transform: translate3d(0, -24px, 0) scale(0.96);
 }
 
 .ccs-chassis-plate--bottom {
-  transform: translate3d(0, 20px, 0) scale(0.978);
+  transform: translate3d(0, 24px, 0) scale(0.96);
 }
 
 .ccs-chassis-strip[data-assemble-ready="true"][data-assemble-motion="on"]
   .ccs-chassis-plate {
-  animation-duration: 520ms;
+  animation-duration: 620ms;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   animation-delay: var(--ccs-delay);
   animation-fill-mode: both;
@@ -747,6 +747,7 @@ body {
   transform: scaleX(0);
   transform-origin: left;
   opacity: 0;
+  background-color: #14294b;
   transition: opacity 260ms ease;
   transition-delay: calc(var(--ccs-delay) + 220ms);
   will-change: transform;
@@ -754,8 +755,8 @@ body {
 
 .ccs-chassis-strip[data-assemble-ready="true"][data-assemble-motion="on"]
   .ccs-chassis-top-seam {
-  opacity: 0.45;
-  animation: ccs-chassis-seam 520ms cubic-bezier(0.22, 1, 0.36, 1)
+  opacity: 0.2;
+  animation: ccs-chassis-seam 620ms cubic-bezier(0.22, 1, 0.36, 1)
     var(--ccs-delay) both;
 }
 
@@ -796,9 +797,12 @@ body {
   pointer-events: none;
   border-style: solid;
   border-width: 0;
+  border-color: rgba(20, 41, 75, 0.25);
   opacity: 0;
   transform: translate3d(var(--tick-x, 0), var(--tick-y, 0), 0);
-  transition: opacity 280ms ease;
+  transition:
+    opacity 280ms ease,
+    border-color 280ms ease;
   transition-delay: calc(var(--ccs-delay) + 240ms);
   will-change: transform, opacity;
 }
@@ -841,13 +845,14 @@ body {
 
 .ccs-chassis-strip[data-assemble-ready="true"][data-assemble-motion="on"]
   .ccs-chassis-tick {
-  opacity: 0.55;
-  animation: ccs-chassis-tick-lock 520ms cubic-bezier(0.22, 1, 0.36, 1)
+  opacity: 1;
+  animation: ccs-chassis-tick-lock 620ms cubic-bezier(0.22, 1, 0.36, 1)
     var(--ccs-delay) both;
 }
 
 .ccs-chassis-plate:hover .ccs-chassis-tick {
   opacity: 1;
+  border-color: rgba(20, 41, 75, 0.6);
   transition-delay: 0ms;
 }
 
@@ -880,13 +885,13 @@ body {
 
 .ccs-chassis-strip[data-assemble-motion="off"] .ccs-chassis-top-seam {
   animation: none !important;
-  opacity: 0.45 !important;
+  opacity: 0.2 !important;
   transform: none !important;
 }
 
 .ccs-chassis-strip[data-assemble-motion="off"] .ccs-chassis-tick {
   animation: none !important;
-  opacity: 0.55 !important;
+  opacity: 1 !important;
   transform: none !important;
 }
 
@@ -927,13 +932,13 @@ body {
   }
 
   .ccs-chassis-top-seam {
-    opacity: 0.45 !important;
+    opacity: 0.2 !important;
   }
 
   .ccs-chassis-tick {
     animation: none !important;
     transition: none !important;
-    opacity: 0.55 !important;
+    opacity: 1 !important;
     transform: none !important;
   }
 
