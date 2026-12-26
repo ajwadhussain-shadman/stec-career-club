@@ -70,17 +70,17 @@ function SpotlightStats({
   "Sylhet Textile Engineering College — a founding chapter built for the students of today.";
 
  return (
-  <div className="textile-plain-weave w-full bg-[#FAF9F6]">
-   <div className={cn(PAGE_CONTAINER, "py-6 sm:py-7 lg:py-8")}>
+  <div className="w-full bg-[#FAF9F6]">
+   <div className={cn(PAGE_CONTAINER, "py-8 sm:py-10")}>
     <AssemblePlate
      direction="left"
      delay={0}
      className="flex flex-col gap-1 pb-2.5 sm:flex-row sm:items-baseline sm:justify-between"
     >
-     <p className="text-[12.5px] font-medium text-[#5B6472]">
+     <p className="text-[12.5px] font-medium text-[#3F4856]">
       By the numbers
      </p>
-     <p className="text-[12px] text-[#6B7280] sm:text-right sm:text-[12.5px]">
+     <p className="text-[12px] text-[#3F4856] sm:text-right sm:text-[12.5px]">
       {note}
      </p>
     </AssemblePlate>
@@ -96,7 +96,7 @@ function SpotlightStats({
      direction="center"
      delay={80}
      brackets
-     bracketTone="navy"
+     className="textile-stats-brackets"
     >
      <dl
       className={cn(
@@ -111,7 +111,7 @@ function SpotlightStats({
         delay={90 * (index + 1)}
         className="flex items-baseline justify-between gap-4 py-2.5 sm:block sm:px-4 sm:py-5 sm:text-center"
        >
-        <dt className="text-[12px] text-[#5B6472] sm:text-[12.5px]">
+        <dt className="text-[12px] text-[#4B5563] sm:text-[12.5px]">
          {stat.label}
         </dt>
         <dd className="whitespace-nowrap text-[1.25rem] font-semibold leading-[1.15] tracking-[-0.02em] text-[#14294B] tabular-nums sm:mt-1 sm:text-[1.45rem]">
@@ -178,7 +178,7 @@ export function SpotlightSection({
     id="spotlight"
     className="scroll-mt-20 border-b border-[#E5E3DC] bg-white"
    >
-    <div className="textile-plain-weave w-full bg-white text-[#14294B]">
+    <div className="w-full border-b border-[#E5E3DC] bg-white text-[#14294B]">
      <div className="relative h-[2px] overflow-hidden">
       <AssembleSeam accent="#14294B" delay={0} />
       <AssembleSweep
@@ -187,7 +187,7 @@ export function SpotlightSection({
        className="absolute inset-x-0 top-0"
       />
      </div>
-     <div className={cn(PAGE_CONTAINER, "py-10 sm:py-12 lg:py-14")}>
+     <div className={cn(PAGE_CONTAINER, "pt-10 pb-10 sm:pt-12 sm:pb-12 lg:pt-14")}>
       <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
        <AssemblePlate
         direction="left"
@@ -262,7 +262,7 @@ export function SpotlightSection({
    id="spotlight"
    className="scroll-mt-20 border-b border-[#E5E3DC] bg-white"
   >
-   <div className="w-full bg-white text-[#14294B]">
+   <div className="w-full border-b border-[#E5E3DC] bg-white text-[#14294B]">
     <div className="relative h-[2px] overflow-hidden">
      <AssembleSeam accent="#14294B" delay={0} />
      <AssembleSweep
@@ -271,7 +271,7 @@ export function SpotlightSection({
       className="absolute inset-x-0 top-0"
      />
     </div>
-    <div className={cn(PAGE_CONTAINER, "py-10 sm:py-12 lg:py-14")}>
+    <div className={cn(PAGE_CONTAINER, "pt-10 pb-10 sm:pt-12 sm:pb-12 lg:pt-14")}>
      <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
       <AssemblePlate
        direction="left"

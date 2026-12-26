@@ -82,32 +82,27 @@ body {
   background-position: center;
 }
 
-/* Textile surfaces: restrained plain-weave warp/weft for white and paper bands. */
+/* Textile surfaces: ultra-subtle plain-weave warp/weft for empty photo frames. */
 .textile-plain-weave {
   background-image:
     repeating-linear-gradient(
       0deg,
-      rgba(20, 41, 75, 0.035) 0 1px,
+      rgba(20, 41, 75, 0.015) 0 1px,
       transparent 1px 10px
     ),
     repeating-linear-gradient(
       90deg,
-      rgba(20, 41, 75, 0.028) 0 1px,
+      rgba(20, 41, 75, 0.015) 0 1px,
       transparent 1px 10px
-    ),
-    repeating-linear-gradient(
-      0deg,
-      rgba(229, 227, 220, 0.5) 0 1px,
-      transparent 1px 40px
-    ),
-    repeating-linear-gradient(
-      90deg,
-      rgba(229, 227, 220, 0.45) 0 1px,
-      transparent 1px 40px
     );
 }
 
-/* Twill diagonal selvedge used as a thin seam under the hero and atop the footer. */
+/* Clean stone hairlines for the By the numbers corner brackets. */
+.textile-stats-brackets .ccs-assemble-bracket {
+  --ccs-bracket-color: #d5d1c8;
+}
+
+/* Twill diagonal selvedge used as a thin seam under the hero. */
 .textile-twill-edge {
   background-color: #f4f3ee;
   background-image: repeating-linear-gradient(
