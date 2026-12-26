@@ -404,7 +404,9 @@ export function isOwnCloudinaryVideoUrl(value: string): boolean {
 
 /**
  * Derives a first-frame JPG poster URL from a Cloudinary video URL using
- * `so_0`, replacing any existing extension cleanly.
+ * `f_jpg,so_0`, replacing any existing extension cleanly. Cloudinary can serve
+ * the original video bytes unless `f_jpg` is explicit, which breaks <img>
+ * poster fallbacks.
  */
 export function deriveCloudinaryVideoPosterUrl(videoUrl: string): string {
   if (!isOwnCloudinaryVideoUrl(videoUrl)) return "";
@@ -418,7 +420,7 @@ export function deriveCloudinaryVideoPosterUrl(videoUrl: string): string {
       .replace(/^\/+/, "")
       .replace(/\.[a-z0-9]+$/i, "");
     if (!rest) return "";
-    url.pathname = `${marker}so_0/${rest}.jpg`;
+    url.pathname = `${marker}f_jpg,so_0/${rest}.jpg`;
     url.search = "";
     url.hash = "";
     return url.toString();

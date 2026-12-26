@@ -15,6 +15,62 @@ import type { MediaItem } from "@/types/cms";
 
 const AUTOPLAY_MS = 5500;
 const VIDEO_SAFETY_MS = 15_000;
+const FALLBACK_ALT = "CCS banner photo";
+
+function isVideoBanner(banner: MediaItem): boolean {
+ if (banner.mediaType === "video") return true;
+ const rawUrl = (banner.url ?? "").trim();
+ if (!rawUrl) return false;
+ try {
+  return /\.(mp4|webm)$/i.test(new URL(rawUrl).pathname);
+ } catch {
+  return /\.(mp4|webm)(?:[?#]|$)/i.test(rawUrl);
+ }
+}
+
+/**
+ * Never pass a video URL (or malformed/non-https URL) into an image tag.
+ * Returns undefined when no safe image poster exists so the caller can fall
+ * back to the paused video first frame or the navy backdrop.
+ */
+function getValidPosterUrl(banner: MediaItem): string | undefined {
+ const rawPoster = (banner.posterUrl ?? "").trim();
+ const rawVideo = (banner.url ?? "").trim();
+ if (!rawPoster) return undefined;
+ if (rawVideo && rawPoster.toLowerCase() === rawVideo.toLowerCase()) {
+  return undefined;
+ }
+ try {
+  const poster = new URL(rawPoster);
+  if (poster.protocol !== "https:") return undefined;
+  if (/\.(mp4|webm)$/i.test(poster.pathname)) return undefined;
+  if (rawVideo) {
+   try {
+    const video = new URL(rawVideo);
+    if (poster.href === video.href) return undefined;
+   } catch {
+    // The video URL is handled by the video element itself.
+   }
+  }
+  return rawPoster;
+ } catch {
+  return undefined;
+ }
+}
+
+function startVideoPlayback(video: HTMLVideoElement | null) {
+ if (!video) return;
+ try {
+  if (video.ended) video.currentTime = 0;
+  const playback = video.play();
+  if (playback && typeof playback.catch === "function") {
+   playback.catch(() => undefined);
+  }
+ } catch {
+  // Autoplay can be blocked in some environments; the control falls back to
+  // whatever frame the browser already painted, with no broken image icon.
+ }
+}
 
 function BannerChevron({ direction }: { direction: -1 | 1 }) {
  return (
@@ -30,6 +86,140 @@ function BannerChevron({ direction }: { direction: -1 | 1 }) {
   >
    <path d={direction === -1 ? "M12 4 6 10l6 6" : "m8 4 6 6-6 6"} />
   </svg>
+ );
+}
+
+function HeroSlide({
+ banner,
+ slideIndex,
+ active,
+ totalSlides,
+ reducedMotion,
+ shouldPlay,
+ onEnded,
+ onRegisterVideo,
+}: {
+ banner: MediaItem;
+ slideIndex: number;
+ active: boolean;
+ totalSlides: number;
+ reducedMotion: boolean;
+ shouldPlay: boolean;
+ onEnded: () => void;
+ onRegisterVideo: (slideIndex: number, node: HTMLVideoElement | null) => void;
+}) {
+ const [failedPosterUrl, setFailedPosterUrl] = useState<string | null>(null);
+ const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
+
+ const isVideo = isVideoBanner(banner);
+ const contain = banner.fitMode === "contain";
+ const posterUrl = isVideo ? getValidPosterUrl(banner) : undefined;
+ const usablePoster =
+  posterUrl && failedPosterUrl !== posterUrl ? posterUrl : undefined;
+ const imageSrc = (banner.urls?.banner || banner.url || "").trim();
+ const usableImage =
+  !isVideo && imageSrc && failedImageUrl !== imageSrc ? imageSrc : undefined;
+ const label =
+  (banner.altText || banner.title || FALLBACK_ALT).trim() || FALLBACK_ALT;
+
+ const mediaClass = contain
+  ? "relative z-0 h-full w-full object-contain opacity-30 sm:opacity-40 md:opacity-100"
+  : "relative z-0 h-full w-full object-cover object-[78%_center] md:object-center";
+
+ const registerVideo = (node: HTMLVideoElement | null) => {
+  onRegisterVideo(slideIndex, node);
+ };
+
+ const renderVideo = () => {
+  if (reducedMotion) {
+   // Reduced motion: show a real, verified poster image when available.
+   if (usablePoster) {
+    return (
+     // The poster fallback must be a plain <img> so onError can swap a failed
+     // image for the paused video/navy backdrop without leaving a broken icon.
+     // eslint-disable-next-line @next/next/no-img-element
+     <img
+      src={usablePoster}
+      alt={label}
+      draggable={false}
+      onError={() => setFailedPosterUrl(usablePoster)}
+      className={mediaClass}
+     />
+    );
+   }
+   // No usable poster: stay paused on the video's first frame (or the navy
+   // slide backdrop) instead of ever rendering a broken <img>.
+   return (
+    <video
+     ref={registerVideo}
+     src={banner.url}
+     muted
+     playsInline
+     preload="metadata"
+     aria-label={label}
+     className={mediaClass}
+    />
+   );
+  }
+
+  return (
+   <video
+    ref={registerVideo}
+    src={banner.url}
+    poster={usablePoster}
+    autoPlay
+    muted
+    loop={totalSlides === 1}
+    playsInline
+    preload="metadata"
+    aria-label={label}
+    onEnded={totalSlides > 1 ? onEnded : undefined}
+    onCanPlay={(event) => {
+     if (shouldPlay) startVideoPlayback(event.currentTarget);
+    }}
+    className={mediaClass}
+   />
+  );
+ };
+
+ const renderImage = () => {
+  if (!usableImage) return null;
+  return (
+   <Image
+    src={usableImage}
+    alt={label}
+    fill
+    unoptimized
+    priority={slideIndex === 0}
+    sizes={contain ? "(min-width: 768px) 44vw, 48vw" : "100vw"}
+    onError={() => setFailedImageUrl(usableImage)}
+    className={
+     contain
+      ? "z-0 object-contain opacity-30 sm:opacity-40 md:opacity-100"
+      : "z-0 object-cover object-[78%_center] md:object-center"
+    }
+   />
+  );
+ };
+
+ return (
+  <div
+   aria-hidden={!active}
+   className={cn(
+    "absolute inset-0 z-0 bg-[#0F213D] transition-opacity duration-[900ms] ease-out",
+    active ? "opacity-100" : "pointer-events-none opacity-0",
+   )}
+  >
+   {contain ? (
+    <div className="pointer-events-none absolute bottom-4 left-auto right-3 top-4 z-0 w-[48%] md:bottom-6 md:right-8 md:top-6 md:w-[44%] lg:right-10">
+     {isVideo ? renderVideo() : renderImage()}
+    </div>
+   ) : isVideo ? (
+    renderVideo()
+   ) : (
+    renderImage()
+   )}
+  </div>
  );
 }
 
@@ -65,7 +255,8 @@ export function HeroCarousel({
  useEffect(() => {
   if (count <= 1 || hovered || focused || reducedMotion) return;
   const current = banners[index % count];
-  const delay = current?.mediaType === "video" ? VIDEO_SAFETY_MS : AUTOPLAY_MS;
+  const delay =
+   current && isVideoBanner(current) ? VIDEO_SAFETY_MS : AUTOPLAY_MS;
   const timer = window.setTimeout(() => {
    setIndex((previous) => (previous + 1) % count);
   }, delay);
@@ -73,19 +264,16 @@ export function HeroCarousel({
  }, [banners, count, hovered, focused, reducedMotion, index]);
 
  // Play only the active video slide; pause inactive or paused slides cleanly.
+ // Also runs after hydration, slide changes, and layout changes on desktop.
  useEffect(() => {
   banners.forEach((banner, slideIndex) => {
-   if (banner.mediaType !== "video") return;
+   if (!isVideoBanner(banner)) return;
    const video = videoRefs.current[slideIndex];
    if (!video) return;
    const shouldPlay =
     slideIndex === activeIndex && !reducedMotion && !hovered && !focused;
    if (shouldPlay) {
-    if (video.ended) video.currentTime = 0;
-    const playback = video.play();
-    if (playback && typeof playback.catch === "function") {
-     playback.catch(() => undefined);
-    }
+    startVideoPlayback(video);
    } else {
     video.pause();
    }
@@ -154,6 +342,8 @@ export function HeroCarousel({
   </div>
  );
 
+ const canPlayActiveSlide = !reducedMotion && !hovered && !focused;
+
  return (
   <section
    id="home"
@@ -181,108 +371,21 @@ export function HeroCarousel({
       <div className="ccs-hero-texture absolute inset-0" />
      </div>
     ) : (
-     banners.map((banner, slideIndex) => {
-      const active = slideIndex === activeIndex;
-      const contain = banner.fitMode === "contain";
-      const isVideo = banner.mediaType === "video";
-      const showVideo = isVideo && !reducedMotion;
-      const posterUrl = banner.posterUrl || undefined;
-      const label =
-       banner.altText || banner.title || "CCS banner photo";
-
-      return (
-       <div
-        key={banner.id}
-        aria-hidden={!active}
-        className={cn(
-         "absolute inset-0 bg-[#0F213D] transition-opacity duration-[900ms] ease-out",
-         active ? "opacity-100" : "pointer-events-none opacity-0",
-        )}
-       >
-        {contain ? (
-         <div className="pointer-events-none absolute bottom-4 left-auto right-3 top-4 w-[48%] md:bottom-6 md:right-8 md:top-6 md:w-[44%] lg:right-10">
-          {showVideo ? (
-           <video
-            ref={(node) => {
-             videoRefs.current[slideIndex] = node;
-            }}
-            src={banner.url}
-            poster={posterUrl}
-            autoPlay
-            muted
-            loop={count === 1}
-            playsInline
-            preload="metadata"
-            aria-label={label}
-            onEnded={count > 1 ? () => step(1) : undefined}
-            className="h-full w-full object-contain opacity-30 sm:opacity-40 md:opacity-100"
-           />
-          ) : isVideo ? (
-           posterUrl ? (
-            <Image
-             src={posterUrl}
-             alt={label}
-             fill
-             unoptimized
-             priority={slideIndex === 0}
-             sizes="(min-width: 768px) 44vw, 48vw"
-             className="object-contain opacity-30 sm:opacity-40 md:opacity-100"
-            />
-           ) : null
-          ) : (
-           <Image
-            src={banner.urls.banner}
-            alt={label}
-            fill
-            unoptimized
-            priority={slideIndex === 0}
-            sizes="(min-width: 768px) 44vw, 48vw"
-            className="object-contain opacity-30 sm:opacity-40 md:opacity-100"
-           />
-          )}
-         </div>
-        ) : showVideo ? (
-         <video
-          ref={(node) => {
-           videoRefs.current[slideIndex] = node;
-          }}
-          src={banner.url}
-          poster={posterUrl}
-          autoPlay
-          muted
-          loop={count === 1}
-          playsInline
-          preload="metadata"
-          aria-label={label}
-          onEnded={count > 1 ? () => step(1) : undefined}
-          className="h-full w-full object-cover object-[78%_center] md:object-center"
-         />
-        ) : isVideo ? (
-         posterUrl ? (
-          <Image
-           src={posterUrl}
-           alt={label}
-           fill
-           unoptimized
-           priority={slideIndex === 0}
-           sizes="100vw"
-           className="h-full w-full object-cover object-[78%_center] md:object-center"
-          />
-         ) : null
-        ) : (
-         <Image
-          src={banner.urls.banner}
-          alt={label}
-          fill
-          unoptimized
-          priority={slideIndex === 0}
-          sizes="100vw"
-          className="h-full w-full object-cover object-[78%_center] md:object-center"
-         />
-        )}
-       </div>
-      );
-     })
+     banners.map((banner, slideIndex) => (
+      <HeroSlide
+       key={banner.id}
+       banner={banner}
+       slideIndex={slideIndex}
+       active={slideIndex === activeIndex}
+       totalSlides={count}
+       reducedMotion={reducedMotion}
+       shouldPlay={slideIndex === activeIndex && canPlayActiveSlide}
+       onEnded={() => step(1)}
+       onRegisterVideo={(registeredIndex, node) => {
+        videoRefs.current[registeredIndex] = node;
+       }}
+      />
+     ))
     )}
    </div>
 
