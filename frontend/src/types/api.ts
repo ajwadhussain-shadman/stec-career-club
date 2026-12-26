@@ -36,6 +36,7 @@ export interface AccountUser {
 
 export interface MeResponse {
  user: AccountUser;
+ hasPassword: boolean;
  session?: {
   id: string;
   createdAt: string;

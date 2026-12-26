@@ -64,6 +64,7 @@ publicRouter.use(requireDatabase);
 /** Aggregated homepage payload (existing homepage contract kept stable). */
 publicRouter.get("/home", async (_req, res) => {
   const data = await getPublicHomeData();
+  res.set("Cache-Control", "no-store");
   res.status(200).json(data);
 });
 
@@ -82,6 +83,7 @@ publicRouter.get("/media", async (req, res) => {
   const filter: Record<string, unknown> = { isActive: true };
   if (query.section) filter.section = query.section;
   const docs = await MediaAssetModel.find(filter).sort({ order: 1, createdAt: 1 }).lean();
+  res.set("Cache-Control", "no-store");
   res.status(200).json({
     items: docs.map((doc) => serializeMediaAsset(doc as unknown as MediaAssetShape)),
   });
@@ -245,7 +247,7 @@ publicRouter.post("/contact", async (req, res) => {
 });
 
 /**
- * New-member student sign-up for a signed-in Google user. Only profile
+ * New-member student sign-up for a signed-in user. Only profile
  * fields are accepted (strict schema); role, status and isClubMember are
  * forced server-side and cannot be supplied by the client body.
  */
@@ -268,7 +270,7 @@ publicRouter.post("/join", async (req, res) => {
     throw new ApiError(
       401,
       "UNAUTHORIZED",
-      "Sign in with Google first to create your student account.",
+      "Sign in first to create your student account.",
     );
   }
 

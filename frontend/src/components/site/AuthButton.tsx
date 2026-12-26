@@ -1,48 +1,28 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
-import { SITE_URL } from "@/config/site";
 
 /**
  * Quiet secondary account control beside the primary Navbar button:
- * - Signed out: Google sign-in (existing members land in the portal; new
- *   visitors can finish sign-up from there).
+ * - Signed out: opens the sign-in page (Google or email + password).
  * - Signed in: sign out.
  */
 export function AuthButton() {
  const { data: session, isPending } = authClient.useSession();
- const [busy, setBusy] = useState<"signin" | "signout" | null>(null);
+ const [busy, setBusy] = useState(false);
  const [error, setError] = useState<string | null>(null);
-
- async function handleSignIn() {
-  setError(null);
-  setBusy("signin");
-  try {
-   const result = await authClient.signIn.social({
-    provider: "google",
-    callbackURL: `${SITE_URL}/portal`,
-    errorCallbackURL: `${SITE_URL}/portal`,
-   });
-   if (result.error) {
-    setError(result.error.message ?? "Could not start Google sign-in.");
-   }
-  } catch {
-   setError("Could not start Google sign-in.");
-  } finally {
-   setBusy(null);
-  }
- }
 
  async function handleSignOut() {
   setError(null);
-  setBusy("signout");
+  setBusy(true);
   try {
    await authClient.signOut();
   } catch {
    setError("Could not sign out.");
   } finally {
-   setBusy(null);
+   setBusy(false);
   }
  }
 
@@ -57,22 +37,12 @@ export function AuthButton() {
 
  if (!session) {
   return (
-   <div className="flex flex-col items-end gap-1">
-    <button
-     type="button"
-     onClick={handleSignIn}
-     disabled={busy !== null}
-     title="Sign in with Google"
-     className="inline-flex items-center rounded-lg px-3 py-2 text-[13px] font-medium text-ink-secondary transition-colors hover:bg-canvas hover:text-navy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy disabled:cursor-not-allowed disabled:opacity-60"
-    >
-     {busy === "signin" ? "Redirecting..." : "Sign In"}
-    </button>
-    {error ? (
-     <span role="alert" className="max-w-[22ch] text-right text-[11px] text-claret">
-      {error}
-     </span>
-    ) : null}
-   </div>
+   <Link
+    href="/login"
+    className="inline-flex items-center rounded-lg px-3 py-2 text-[13px] font-medium text-ink-secondary transition-colors hover:bg-canvas hover:text-navy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+   >
+    Sign In
+   </Link>
   );
  }
 
@@ -81,10 +51,10 @@ export function AuthButton() {
    <button
     type="button"
     onClick={handleSignOut}
-    disabled={busy !== null}
+    disabled={busy}
     className="inline-flex items-center rounded-lg px-3 py-2 text-[13px] font-medium text-ink-secondary transition-colors hover:bg-canvas hover:text-navy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy disabled:cursor-not-allowed disabled:opacity-60"
    >
-    {busy === "signout" ? "Signing out..." : "Sign Out"}
+    {busy ? "Signing out..." : "Sign Out"}
    </button>
    {error ? (
     <span role="alert" className="max-w-[22ch] text-right text-[11px] text-claret">

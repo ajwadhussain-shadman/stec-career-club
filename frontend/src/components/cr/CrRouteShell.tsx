@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { SITE_URL } from "@/config/site";
 import { api, errorMessage } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/cn";
@@ -32,7 +31,7 @@ export function CrRouteShell({ children }: { children: ReactNode }) {
  const [me, setMe] = useState<AccountUser | null>(null);
  const [loading, setLoading] = useState(false);
  const [error, setError] = useState<string | null>(null);
- const [busy, setBusy] = useState<"signin" | "signout" | null>(null);
+ const [busy, setBusy] = useState<"signout" | null>(null);
 
  useEffect(() => {
   let active = true;
@@ -76,26 +75,6 @@ export function CrRouteShell({ children }: { children: ReactNode }) {
    active = false;
   };
  }, [authPending, sessionUserId, loadMe]);
-
- async function handleSignIn() {
-  if (busy) return;
-  setBusy("signin");
-  setError(null);
-  try {
-   const result = await authClient.signIn.social({
-    provider: "google",
-    callbackURL: `${SITE_URL}/cr`,
-    errorCallbackURL: `${SITE_URL}/cr`,
-   });
-   if (result.error) {
-    setError(result.error.message ?? "We couldn't start Google sign-in. Please try again.");
-   }
-  } catch {
-   setError("We couldn't start Google sign-in. Please try again.");
-  } finally {
-   setBusy(null);
-  }
- }
 
  async function handleSignOut() {
   if (busy) return;
@@ -147,18 +126,14 @@ export function CrRouteShell({ children }: { children: ReactNode }) {
         CR Panel
        </h1>
        <p className="mt-5 max-w-[52ch] text-[15px] leading-7 text-ink-muted">
-        Sign in with your Google account to open the CR Panel. This area is
-        for Class Representatives and club admins.
+        Sign in with your Career Club STEC account to open the CR Panel. This
+        area is for Class Representatives and club admins.
        </p>
        <div className="mt-8 flex flex-wrap items-center gap-3">
-        <button
-         type="button"
-         onClick={() => void handleSignIn()}
-         disabled={busy !== null}
-         className={PRIMARY_BUTTON}
-        >
-         {busy === "signin" ? "Taking you to Google..." : "Sign In with Google"}
-        </button>
+        <Link href="/login?next=%2Fcr" className={PRIMARY_BUTTON}>
+         Sign In
+         <span aria-hidden>→</span>
+        </Link>
         <Link href="/portal" className={SECONDARY_BUTTON}>
          Student Portal
         </Link>

@@ -70,7 +70,7 @@ export async function requirePortalUser(
  if (!session) {
   res.status(401).json({
    error: "UNAUTHORIZED",
-   message: "Please sign in with Google to open your student portal.",
+   message: "Please sign in to open your student portal.",
   });
   return;
  }

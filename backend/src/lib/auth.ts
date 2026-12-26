@@ -7,6 +7,8 @@ import {
   isMongoUriUsable,
   trustedOrigins,
 } from "../config/env.js";
+import { AUDIT, writeAuditLog } from "./audit.js";
+import { sendPasswordResetEmail } from "./mailer.js";
 import { mongoClient, mongoDb } from "./mongo.js";
 
 /**
@@ -67,10 +69,63 @@ function createAuth() {
     // clusters.
     database: mongodbAdapter(mongoDb, { client: mongoClient }),
 
-    // Google Sign-In is the primary (and currently only) auth method.
-    // Email + password stays disabled until a later milestone.
+    // Google Sign-In stays available alongside email + password auth.
+    // Club approval (status === "APPROVED") still gates all portal/CR/admin
+    // routes, so email/password accounts start as PENDING students.
     emailAndPassword: {
-      enabled: false,
+      enabled: true,
+      disableSignUp: false,
+      minPasswordLength: 8,
+      maxPasswordLength: 128,
+      autoSignIn: true,
+      // Email delivery is optional in local/dev; once a sender is configured
+      // and verified, this can be turned on together with
+      // emailVerification.sendVerificationEmail.
+      requireEmailVerification: false,
+      resetPasswordTokenExpiresIn: 60 * 60,
+      revokeSessionsOnPasswordReset: true,
+      sendResetPassword: async ({ user, url }) => {
+        try {
+          await sendPasswordResetEmail({
+            to: user.email,
+            name: user.name,
+            resetUrl: url,
+          });
+        } catch (error) {
+          // Never let mail failures crash the request or change the generic
+          // "if an account exists" response. Keep production logs free of
+          // tokens, reset URLs, and passwords.
+          console.error(
+            "[auth] Failed to send password reset email:",
+            error instanceof Error ? error.message : "unknown error",
+          );
+        }
+      },
+      onPasswordReset: async ({ user }) => {
+        const rawRole = (user as { role?: unknown }).role;
+        const role = typeof rawRole === "string" && rawRole.trim() ? rawRole : "STUDENT";
+        await writeAuditLog({
+          actor: { id: user.id, role },
+          action: AUDIT.PASSWORD_RESET,
+          targetEntity: "User",
+          targetId: user.id,
+          summary: "Password reset completed using an email reset link.",
+        });
+      },
+    },
+    rateLimit: {
+      // Better Auth defaults to enabled only in production; keep local dev
+      // friction-free and set explicit production limits for auth endpoints.
+      enabled: env.NODE_ENV === "production",
+      window: 60,
+      max: 100,
+      customRules: {
+        "/sign-in/email": { window: 60, max: 10 },
+        "/sign-up/email": { window: 60, max: 5 },
+        "/request-password-reset": { window: 300, max: 5 },
+        "/reset-password": { window: 300, max: 5 },
+        "/change-password": { window: 300, max: 10 },
+      },
     },
     socialProviders: {
       google: {

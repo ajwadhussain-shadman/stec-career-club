@@ -45,6 +45,27 @@ const envSchema = z.object({
   GOOGLE_CLIENT_ID: z.preprocess(blankToUndefined, z.string().default("")),
   GOOGLE_CLIENT_SECRET: z.preprocess(blankToUndefined, z.string().default("")),
 
+  // Optional email delivery for password resets. All fields are optional so
+  // local development and builds work without a mail provider configured.
+  RESEND_API_KEY: z.preprocess(blankToUndefined, z.string().default("")),
+  MAIL_FROM: z.preprocess(blankToUndefined, z.string().default("")),
+  SMTP_HOST: z.preprocess(blankToUndefined, z.string().default("")),
+  SMTP_PORT: z.preprocess(
+    blankToUndefined,
+    z.coerce.number().int().min(1).max(65535).default(465),
+  ),
+  SMTP_SECURE: z.preprocess((value) => {
+    const text = trimmed(value);
+    if (text === "" || text === undefined || text === null) return undefined;
+    if (typeof value === "boolean") return value;
+    const normalized = String(text).toLowerCase();
+    if (["true", "1", "yes", "on"].includes(normalized)) return true;
+    if (["false", "0", "no", "off"].includes(normalized)) return false;
+    return value;
+  }, z.boolean().optional()),
+  SMTP_USER: z.preprocess(blankToUndefined, z.string().default("")),
+  SMTP_PASS: z.preprocess(blankToUndefined, z.string().default("")),
+
   SEED_ADMIN_EMAIL: z.preprocess(blankToUndefined, z.string().default("")),
 
   CLOUDINARY_CLOUD_NAME: z.preprocess(blankToUndefined, z.string().default("")),
@@ -107,6 +128,37 @@ export function isCloudinaryConfigured(): boolean {
     !looksLikePlaceholder(env.CLOUDINARY_API_KEY) &&
     !looksLikePlaceholder(env.CLOUDINARY_API_SECRET)
   );
+}
+
+/** Resend HTTP API is selected first when its API key is configured. */
+export function isResendConfigured(): boolean {
+  return !looksLikePlaceholder(env.RESEND_API_KEY);
+}
+
+/** SMTP fallback is selected when host, user and password are all present. */
+export function isSmtpConfigured(): boolean {
+  return (
+    !looksLikePlaceholder(env.SMTP_HOST) &&
+    !looksLikePlaceholder(env.SMTP_USER) &&
+    !looksLikePlaceholder(env.SMTP_PASS)
+  );
+}
+
+export function isEmailDeliveryConfigured(): boolean {
+  return isResendConfigured() || isSmtpConfigured();
+}
+
+/** Sender used for password reset emails. Defaults safely for Gmail SMTP. */
+export function getMailFrom(): string {
+  const configured = env.MAIL_FROM.trim();
+  if (configured) return configured;
+  if (isSmtpConfigured()) return env.SMTP_USER.trim();
+  return "Career Club STEC <onboarding@resend.dev>";
+}
+
+/** Default secure=true on port 465, secure=false on port 587. */
+export function isSmtpSecure(): boolean {
+  return env.SMTP_SECURE ?? env.SMTP_PORT === 465;
 }
 
 /** Root folder for CMS uploads; subfolders (banners, campus, ...) sit under it. */

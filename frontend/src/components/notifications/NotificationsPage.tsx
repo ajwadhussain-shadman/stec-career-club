@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { NotificationRow } from "@/components/NotificationBell";
@@ -18,7 +19,6 @@ import {
 } from "@/components/portal/PortalUi";
 import { Footer } from "@/components/site/Footer";
 import { Navbar } from "@/components/site/Navbar";
-import { SITE_URL } from "@/config/site";
 import { subscribeAccountChanged } from "@/lib/accountEvents";
 import { api, errorMessage } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
@@ -239,28 +239,6 @@ function NotificationsPanel({
 }
 
 function SignedOutPrompt() {
- const [busy, setBusy] = useState(false);
- const [error, setError] = useState<string | null>(null);
-
- async function signIn() {
-  setError(null);
-  setBusy(true);
-  try {
-   const result = await authClient.signIn.social({
-    provider: "google",
-    callbackURL: `${SITE_URL}/notifications`,
-    errorCallbackURL: `${SITE_URL}/notifications`,
-   });
-   if (result.error) {
-    setError(result.error.message ?? "We couldn't start Google sign-in. Please try again.");
-   }
-  } catch {
-   setError("We couldn't start Google sign-in. Please try again.");
-  } finally {
-   setBusy(false);
-  }
- }
-
  return (
   <div className="rounded-2xl border border-hairline bg-canvas p-8 sm:p-10">
    <p className="text-sm font-medium text-ink-muted">Career Club STEC</p>
@@ -268,22 +246,15 @@ function SignedOutPrompt() {
     Sign in to see your notifications
    </h1>
    <p className="mt-3 max-w-[54ch] text-sm leading-6 text-ink-secondary">
-    Use the same Google account you use for the club. Your updates are private
-    to your account and batch.
+    Sign in with your Career Club STEC account. Your updates are private to
+    your account and batch.
    </p>
-   <button
-    type="button"
-    disabled={busy}
-    onClick={() => void signIn()}
+   <Link
+    href="/login?next=%2Fnotifications"
     className={`${PORTAL_PRIMARY_BUTTON} mt-6`}
    >
-    {busy ? "Taking you to Google..." : "Sign In with Google"}
-   </button>
-   {error ? (
-    <p role="alert" className="mt-3 text-xs leading-5 text-claret">
-     {error}
-    </p>
-   ) : null}
+    Sign In
+   </Link>
   </div>
  );
 }

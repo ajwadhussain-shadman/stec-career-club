@@ -6,7 +6,9 @@ import { api, errorMessage } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/cn";
 import { ROLE_LABEL, portalApiPath } from "@/lib/portal";
+import type { MeResponse } from "@/types/api";
 import type { PortalCohort, PortalProfile, PortalProfileResponse } from "@/types/portal";
+import { ChangePasswordCard } from "./ChangePasswordCard";
 import { CohortUpdateForm } from "./CohortUpdateForm";
 import {
  PORTAL_CARD,
@@ -24,6 +26,7 @@ export function PortalProfilePage() {
  const { toast } = useToast();
  const [profile, setProfile] = useState<PortalProfile | null>(null);
  const [cohort, setCohort] = useState<PortalCohort | null>(null);
+ const [hasPassword, setHasPassword] = useState(false);
  const [phone, setPhone] = useState("");
  const [loading, setLoading] = useState(true);
  const [error, setError] = useState<string | null>(null);
@@ -33,19 +36,34 @@ export function PortalProfilePage() {
 
  const fetchProfile = useCallback(async () => {
   try {
-   const response = await api.get<PortalProfileResponse>(portalApiPath("/portal/profile"));
-   return { response, error: null as string | null };
+   const [response, meResponse] = await Promise.all([
+    api.get<PortalProfileResponse>(portalApiPath("/portal/profile")),
+    api.get<MeResponse>("/me"),
+   ]);
+   return {
+    response,
+    hasPassword: meResponse.hasPassword === true,
+    error: null as string | null,
+   };
   } catch (cause) {
-   return { response: null as PortalProfileResponse | null, error: errorMessage(cause) };
+   return {
+    response: null as PortalProfileResponse | null,
+    hasPassword: false,
+    error: errorMessage(cause),
+   };
   }
  }, []);
 
- const applyResult = useCallback((result: PortalProfileResponse) => {
-  setProfile(result.profile);
-  setCohort(result.cohort);
-  setPhone(result.profile.phone ?? "");
-  setError(null);
- }, []);
+ const applyResult = useCallback(
+  (result: PortalProfileResponse, nextHasPassword: boolean) => {
+   setProfile(result.profile);
+   setCohort(result.cohort);
+   setHasPassword(nextHasPassword);
+   setPhone(result.profile.phone ?? "");
+   setError(null);
+  },
+  [],
+ );
 
  useEffect(() => {
   let active = true;
@@ -55,7 +73,7 @@ export function PortalProfilePage() {
    setLoading(true);
    const result = await fetchProfile();
    if (!active) return;
-   if (result.response) applyResult(result.response);
+   if (result.response) applyResult(result.response, result.hasPassword);
    else setError(result.error);
    setLoading(false);
   })();
@@ -68,7 +86,7 @@ export function PortalProfilePage() {
   setLoading(true);
   setError(null);
   const result = await fetchProfile();
-  if (result.response) applyResult(result.response);
+  if (result.response) applyResult(result.response, result.hasPassword);
   else setError(result.error);
   setLoading(false);
  }
@@ -190,6 +208,8 @@ export function PortalProfilePage() {
     </p>
     <CohortUpdateForm user={profile} className="mt-5" />
    </section>
+
+   <ChangePasswordCard email={profile.email} hasPassword={hasPassword} />
 
    <section className={cn(PORTAL_CARD, "p-5 sm:p-6")}>
     <h2 className="font-display text-xl font-semibold tracking-[-0.015em] text-ink">

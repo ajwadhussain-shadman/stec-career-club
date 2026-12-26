@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { SITE_URL } from "@/config/site";
 import { errorMessage } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import type { AccountUser } from "@/types/api";
@@ -48,30 +47,9 @@ export function AccountStatusCard({
  onCheckStatus?: () => void;
  checking?: boolean;
 }) {
- const [busy, setBusy] = useState<"signin" | "signout" | null>(null);
+ const [busy, setBusy] = useState<"signout" | null>(null);
  const [actionError, setActionError] = useState<string | null>(null);
-
- async function handleSignIn() {
-  if (busy) return;
-  setBusy("signin");
-  setActionError(null);
-  try {
-   const result = await authClient.signIn.social({
-    provider: "google",
-    callbackURL: `${SITE_URL}${callbackPath}`,
-    errorCallbackURL: `${SITE_URL}${callbackPath}`,
-   });
-   if (result.error) {
-    setActionError(
-     result.error.message ?? "We couldn't start Google sign-in. Please try again.",
-    );
-   }
-  } catch {
-   setActionError("We couldn't start Google sign-in. Please try again.");
-  } finally {
-   setBusy(null);
-  }
- }
+ const loginHref = `/login?next=${encodeURIComponent(callbackPath)}`;
 
  async function handleSignOut() {
   if (busy) return;
@@ -97,18 +75,13 @@ export function AccountStatusCard({
    {kind === "signedOut" ? (
     <>
      <p className="mt-5 max-w-[54ch] text-[15px] leading-7 text-ink-muted">
-      Academics are only for approved STEC students. Sign in with your student
-      Google account to continue.
+      Academics are only for approved STEC students. Sign in with your Career
+      Club STEC account to continue.
      </p>
      <div className="mt-8 flex flex-wrap items-center gap-3">
-      <button
-       type="button"
-       onClick={() => void handleSignIn()}
-       disabled={busy !== null}
-       className={PORTAL_PRIMARY_BUTTON}
-      >
-       {busy === "signin" ? "Taking you to Google..." : "Sign In with Google"}
-      </button>
+      <Link href={loginHref} className={PORTAL_PRIMARY_BUTTON}>
+       Sign In
+      </Link>
       <Link href="/join" className={PORTAL_SECONDARY_BUTTON}>
        New Student? Sign Up
       </Link>

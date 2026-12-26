@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { APP_NAME, DHAKA_TIME_ZONE, SITE_URL } from "@/config/site";
+import { APP_NAME, DHAKA_TIME_ZONE } from "@/config/site";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/cn";
 import { useNow } from "@/lib/useNow";
@@ -106,25 +106,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
  const { data: session, isPending } = authClient.useSession();
  const pathname = usePathname();
  const [drawerOpen, setDrawerOpen] = useState(false);
- const [busy, setBusy] = useState<"signin" | "signout" | null>(null);
+ const [busy, setBusy] = useState<"signout" | null>(null);
  const [authError, setAuthError] = useState<string | null>(null);
-
- async function handleSignIn() {
-  setAuthError(null);
-  setBusy("signin");
-  try {
-   const result = await authClient.signIn.social({
-    provider: "google",
-    callbackURL: `${SITE_URL}/admin`,
-    errorCallbackURL: `${SITE_URL}/admin`,
-   });
-   if (result.error) setAuthError(result.error.message ?? "We couldn't start Google sign-in. Please try again.");
-  } catch {
-   setAuthError("We couldn't start Google sign-in. Please try again.");
-  } finally {
-   setBusy(null);
-  }
- }
 
  async function handleSignOut() {
   setAuthError(null);
@@ -150,12 +133,15 @@ export function AdminShell({ children }: { children: ReactNode }) {
   return (
    <AdminGate
     title="Sign In to Manage the Website"
-    message="Use an approved admin Google account to update the club website. Only approved admins can make changes."
+    message="Use an approved admin account to update the club website. Only approved admins can make changes."
    >
-    <Button variant="primary" disabled={busy !== null} onClick={() => void handleSignIn()}>
-     {busy === "signin" ? "Taking you to Google..." : "Sign In with Google"}
+    <Link
+     href="/login?next=%2Fadmin"
+     className="inline-flex items-center justify-center gap-2 rounded-md bg-[#14294B] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0E1D36] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14294B]"
+    >
+     Sign In
      <span aria-hidden>→</span>
-    </Button>
+    </Link>
     {authError ? <p role="alert" className="text-xs leading-5 text-claret">{authError}</p> : null}
    </AdminGate>
   );

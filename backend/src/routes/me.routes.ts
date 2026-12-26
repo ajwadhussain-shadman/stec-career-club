@@ -66,8 +66,19 @@ meRouter.get("/", async (req, res) => {
   return;
  }
 
+ const sessionUserId = String(session.user.id);
+ const hasPassword = /^[a-f\d]{24}$/i.test(sessionUserId)
+  ? Boolean(
+     await mongoDb.collection("account").findOne(
+      { userId: new Types.ObjectId(sessionUserId), providerId: "credential" },
+      { projection: { _id: 1 } },
+     ),
+    )
+  : false;
+
  res.status(200).json({
   user: session.user,
+  hasPassword,
   session: {
    id: session.session.id,
    createdAt: session.session.createdAt,
@@ -99,7 +110,7 @@ meRouter.patch("/cohort", requireDatabase, async (req, res) => {
   headers: fromNodeHeaders(req.headers),
  });
  if (!session) {
-  throw new ApiError(401, "UNAUTHORIZED", "Please sign in with Google to continue.");
+  throw new ApiError(401, "UNAUTHORIZED", "Please sign in to continue.");
  }
  if (!/^[a-f\d]{24}$/i.test(session.user.id)) {
   throw new ApiError(401, "UNAUTHORIZED", "Your session is not linked to a valid account. Please sign in again.");
